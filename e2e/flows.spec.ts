@@ -339,7 +339,14 @@ test.describe('the core flows, from the seeded demo', () => {
     await expect(page.getByText(/3 placed, 3 to check/).first()).toBeVisible();
     await page.getByRole('button', { name: 'Details' }).click();
     await page.getByRole('button', { name: 'Reset demo' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click();
+    // Reset clears the saved database and reloads the page: wait for that reload, then for the fresh data.
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click(),
+    ]);
+    await page.waitForFunction(() => document.documentElement.dataset.demoReady === 'true', null, {
+      timeout: 60_000,
+    });
     await expect(page.getByRole('heading', { level: 1, name: /Give/ })).toBeVisible({
       timeout: 60_000,
     });
