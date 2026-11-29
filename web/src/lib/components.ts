@@ -140,7 +140,11 @@ export function dataTable<T>(opts: {
     'tr',
     { role: 'row' },
     ...opts.columns.map((c) =>
-      h('th', { scope: 'col', role: 'columnheader', class: c.num ? 'num' : '' }, c.label),
+      h(
+        'th',
+        { scope: 'col', role: 'columnheader', class: c.num ? 'num' : '' },
+        c.label === '' ? h('span', { class: 'sr-only' }, 'Actions') : c.label,
+      ),
     ),
   );
   const body = opts.rows.map((r) =>

@@ -43,7 +43,7 @@ test('markup typed into a field is shown as text and runs nothing', async ({ pag
     .fill('<img src=x onerror=alert(1)>');
   await page.getByLabel(/consent note and agrees/).check();
   await page.getByRole('dialog').getByRole('button', { name: 'Add the member' }).click();
-  await expect(page.getByText(/first name only/i)).toBeVisible();
+  await expect(page.locator('.field-error').filter({ hasText: /first name only/i })).toBeVisible();
   // a note field accepts markup and shows it as text
   await page.keyboard.press('Escape');
   await page.goto('/#/paybill');
