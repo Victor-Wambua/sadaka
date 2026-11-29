@@ -1,4 +1,13 @@
-import { addMonths, nairobiDate, periodOf, formatPeriod } from '../../shared/time.ts';
+import {
+  addDays,
+  addMonths,
+  formatDate,
+  formatPeriod,
+  lastOfPeriod,
+  nairobiDate,
+  periodOf,
+  weekdayIndex,
+} from '../../shared/time.ts';
 import { all, get, insert, run, tx } from '../db/core.ts';
 import { conflict, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
@@ -46,6 +55,23 @@ export function closeBlockers(
         text: `The count for ${c.service_date} is not signed yet.`,
         link: `/count/${c.id}`,
       });
+  }
+  // A service day with no count at all is not a blocker (there may have been no service), but the treasurer is told.
+  const today = nairobiDate(ctx.now());
+  const last = lastOfPeriod(period) < today ? lastOfPeriod(period) : today;
+  for (const svc of all<{ id: number; name: string; weekday: number }>(
+    ctx.db,
+    'SELECT id, name, weekday FROM service_days WHERE active = 1',
+  )) {
+    for (let d = `${period}-01`; d <= last; d = addDays(d, 1)) {
+      if (weekdayIndex(d) !== (svc.weekday + 6) % 7) continue;
+      if (
+        !get(ctx.db, 'SELECT id FROM counts WHERE service_id = ? AND service_date = ?', svc.id, d)
+      )
+        warnings.push(
+          `No count was recorded for ${svc.name}, ${formatDate(d)}. If cash was given, count it before closing; if there was no service, you can ignore this.`,
+        );
+    }
   }
   for (const e of all<{ id: number; payee: string }>(
     ctx.db,

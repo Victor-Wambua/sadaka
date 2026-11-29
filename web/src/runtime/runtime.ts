@@ -89,6 +89,8 @@ export async function startDemo(): Promise<Demo> {
   }
 
   performance.mark('sadaka:data-ready');
+  // A flag the browser tests can wait on even when they have replaced the page's clock (which also hides performance marks).
+  document.documentElement.dataset.demoReady = 'true';
   const config: Config = {
     ...DEFAULT_CONFIG,
     phoneHashKey: phoneKey,

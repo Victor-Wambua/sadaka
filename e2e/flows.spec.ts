@@ -6,10 +6,10 @@ const MEMBER3_PHONE = '0700 100 003';
 test.describe('the core flows, from the seeded demo', () => {
   test('give KES 1,000 split between tithe and the building fund by prompt, and get a receipt', async ({ page, errors }) => {
     await freshDemo(page);
-    await page.getByLabel('Fund 1').selectOption({ label: 'Tithe' });
+    await page.getByLabel('Fund 1', { exact: true }).selectOption({ label: 'Tithe' });
     await page.getByLabel('Amount for fund 1').fill('800');
     await page.getByRole('button', { name: 'Add another fund' }).click();
-    await page.getByLabel('Fund 2').selectOption({ label: 'Building fund (restricted)' });
+    await page.getByLabel('Fund 2', { exact: true }).selectOption({ label: 'Building fund (restricted)' });
     await page.getByLabel('Amount for fund 2').fill('200');
     await expect(page.getByText('Total KES 1,000')).toBeVisible();
     await page.getByLabel('M-Pesa number').fill('0712 345 678');
@@ -31,7 +31,7 @@ test.describe('the core flows, from the seeded demo', () => {
     await page.getByLabel('M-Pesa number').fill('0712 345 678');
     await page.getByLabel(/Member number/).fill('M-0003-9');
     await page.getByRole('button', { name: 'Send the M-Pesa prompt' }).click();
-    await expect(page.getByText(/typing mistake/)).toBeVisible();
+    await expect(page.locator('.field-error').filter({ hasText: /typing mistake/ })).toBeVisible();
     await expect(page.getByLabel(/Member number/)).toBeFocused();
   });
 
@@ -180,6 +180,7 @@ test.describe('the core flows, from the seeded demo', () => {
   test('a member asks for their statement with their number and phone, and prints it', async ({ page }) => {
     await freshDemo(page);
     await page.getByRole('link', { name: 'My statement' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'My giving statement' })).toBeVisible();
     await page.getByLabel('Member number').fill(MEMBER3);
     await page.getByLabel('Phone number on file').fill(MEMBER3_PHONE);
     await page.getByRole('button', { name: 'Show my statement' }).click();
@@ -196,6 +197,7 @@ test.describe('the core flows, from the seeded demo', () => {
   test('a wrong phone is refused with one message, and the page locks after repeated mistakes', async ({ page }) => {
     await freshDemo(page);
     await page.getByRole('link', { name: 'My statement' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'My giving statement' })).toBeVisible();
     for (let i = 0; i < 5; i += 1) {
       await page.getByLabel('Member number').fill(MEMBER3);
       await page.getByLabel('Phone number on file').fill('0700 100 999');
@@ -214,8 +216,7 @@ test.describe('the core flows, from the seeded demo', () => {
     await signInAs(page, 'treasurer');
     await openScreen(page, 'Months');
     const nov = page.getByRole('region', { name: 'November 2026' });
-    await expect(nov.getByText(/The count for 2026-11-29 is not signed yet/)).toBeVisible();
-    await expect(nov.getByRole('button', { name: 'Close this month' })).toBeDisabled();
+    await expect(nov.getByText(/No count was recorded for Sunday service, 29 Nov 2026/)).toBeVisible();
     await signOut(page);
     // count it: two counters, agreeing
     for (const who of ['counter1', 'counter2']) {
@@ -256,6 +257,7 @@ test.describe('the core flows, from the seeded demo', () => {
     await page.getByRole('button', { name: 'Load the sample statement' }).click();
     await page.getByRole('button', { name: 'Import the statement' }).click();
     await expect(page.getByText(/3 placed, 3 to check/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Details' }).click();
     await page.getByRole('button', { name: 'Reset demo' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Give/ })).toBeVisible({ timeout: 60_000 });

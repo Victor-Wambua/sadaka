@@ -65,12 +65,12 @@ interface Row {
 }
 
 export async function countPage(id: number) {
-  const [d, funds] = await Promise.all([api.get<CountDetail>(`/api/counts/${id}`), api.get<{ id: number; name: string }[]>('/api/funds')]);
+  const [d, funds] = await Promise.all([api.get<CountDetail>(`/api/counts/${id}`), api.get<{ funds: { id: number; name: string }[] }>('/api/public/info').then((i) => i.funds)]);
   const keys = new Map<string, string>();
   const root = h('div', { class: 'stack-l' });
 
   const statusKind = KIND[d.status];
-  const head = h('div', { class: 'stack-s' }, h('p', null, status(statusKind, C.status[d.status] ?? d.status), ` · ${C.round(d.round)}`), notice(d.status === 'stuck' ? 'bad' : d.status === 'signed' ? 'ok' : 'info', null, d.message));
+  const head = h('div', { class: 'stack-s' }, h('p', null, status(statusKind, C.status[d.status] ?? d.status), ` · ${C.round(d.round)}`), notice(d.status === 'stuck' ? 'bad' : d.status === 'signed' ? 'ok' : 'info', null, d.message), d.status === 'agreed' && d.signedByNames.length ? h('p', null, C.signed(d.signedByNames.join(' and ')), ' Waiting for the other counter.') : null);
 
   // ---- the counter's own entry form -----------------------------------------------------------------------------
   const entryForm = d.canSubmit ? buildEntry() : null;

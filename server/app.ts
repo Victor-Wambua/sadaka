@@ -608,9 +608,19 @@ export function createApp({ db, config, now = Date.now, gateways = {} }: AppDeps
       spentOn: v.date(b, 'spentOn'),
     };
   };
-  app.post('/api/expenses/check', perm('expense.propose'), (c) =>
-    ok(c, checkExpenseDryRun(ctxOf(c), expenseBody(c))),
-  );
+  app.post('/api/expenses/check', perm('expense.propose'), (c) => {
+    const b = json(c);
+    v.only(b, ['fundId', 'category', 'amountKes', 'paidFrom']);
+    return ok(
+      c,
+      checkExpenseDryRun(ctxOf(c), {
+        fundId: v.id(b.fundId, 'fundId'),
+        category: v.oneOf(b, 'category', EXPENSE_CATEGORIES),
+        amountKes: v.kes(b, 'amountKes'),
+        paidFrom: v.oneOf(b, 'paidFrom', PAID_FROM),
+      }),
+    );
+  });
   app.post('/api/expenses', perm('expense.propose'), idem, (c) =>
     ok(c, { id: proposeExpense(ctxOf(c), expenseBody(c)) }, 201),
   );

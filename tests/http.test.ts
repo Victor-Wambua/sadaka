@@ -321,6 +321,45 @@ describe('requests: idempotency, validation, size', () => {
   });
 });
 
+describe('the expense dry-run over HTTP', () => {
+  it('answers with the rule that would refuse an off-purpose expense, using only the four fields it needs', async () => {
+    const r = await rig();
+    const c = await r.client('treasurer');
+    const bad = await c.post('/api/expenses/check', {
+      fundId: 3,
+      category: 'utilities',
+      amountKes: 500,
+      paidFrom: 'mpesa',
+    });
+    assert.equal(bad.status, 200);
+    assert.equal(bad.body.data.ok, false);
+    assert.equal(bad.body.data.code, 'off_purpose');
+    assert.equal(
+      (
+        await c.post('/api/expenses/check', {
+          fundId: 3,
+          category: 'construction',
+          amountKes: 500,
+          paidFrom: 'mpesa',
+        })
+      ).body.data.ok,
+      true,
+    );
+    assert.equal(
+      (
+        await c.post('/api/expenses/check', {
+          fundId: 3,
+          category: 'construction',
+          amountKes: 500,
+          paidFrom: 'mpesa',
+          payee: 'x',
+        })
+      ).status,
+      400,
+    );
+  });
+});
+
 describe('the public giving flow over HTTP', () => {
   it('shows the funds, gives by prompt with a split, polls, and gets a receipt; a second tap with the same key does nothing new', async () => {
     const r = await rig();

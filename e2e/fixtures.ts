@@ -37,7 +37,7 @@ export async function freshDemo(page: Page): Promise<void> {
   await page.clock.resume();
   await page.goto('/');
   // Let the first load finish, so clearing storage and loading again never aborts a download in flight.
-  await page.waitForFunction(() => performance.getEntriesByName('sadaka:data-ready').length > 0, null, { timeout: 60_000 });
+  await page.waitForFunction(() => document.documentElement.dataset.demoReady === 'true', null, { timeout: 60_000 });
   await page.evaluate(async () => {
     localStorage.clear();
     sessionStorage.clear();

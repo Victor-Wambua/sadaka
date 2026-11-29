@@ -28,6 +28,25 @@ const codeOf = (fn: () => unknown, code: string) =>
   assert.throws(fn, (e: { code?: string }) => e.code === code, code);
 
 describe('month close', () => {
+  it('a service day with no count at all is a warning, not a blocker, and goes away once it is counted', async () => {
+    const w = await world('2026-10-20');
+    w.clock.set('2026-11-03');
+    const b = closeBlockers(w.treasurer, '2026-10');
+    assert.deepEqual(b.blockers, []);
+    assert.equal(
+      b.warnings.filter((x) => /No count was recorded for Sunday service/.test(x)).length,
+      4,
+    );
+    w.clock.set('2026-10-26');
+    startCount(w.counter1, { serviceId: w.serviceId, serviceDate: '2026-10-25' });
+    w.clock.set('2026-11-03');
+    assert.equal(
+      closeBlockers(w.treasurer, '2026-10').warnings.filter((x) => /No count was recorded/.test(x))
+        .length,
+      3,
+    );
+  });
+
   it('a month cannot be closed before it has ended', async () => {
     const w = await world('2026-11-18');
     assert.match(
