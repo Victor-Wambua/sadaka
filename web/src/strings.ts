@@ -63,7 +63,7 @@ export const S = {
     details: 'Details',
     tryTitle: 'Try this',
     steps: [
-      'On the Give page, give KES 1,000 split between Tithe and Building fund, with the in-browser simulator. Watch “Confirming” turn into a receipt.',
+      'On the Give page, give KES\u00a01,000 split between Tithe and Building fund, with the in-browser simulator. Watch “Confirming” turn into a receipt.',
       'Sign in as Baraka and then as Halima, the two cash counters. Count the latest Sunday on each, see the difference, count again until they agree, and sign.',
       'Sign in as Njeri, the treasurer. In Paybill, load the sample statement, import it and place the line the matcher could not.',
       'As the treasurer, in Funds, try to pay an electricity bill from the Building fund. It is refused.',
@@ -95,7 +95,7 @@ export const S = {
   },
   errors: {
     required: 'This field is required.',
-    wholeShillings: 'Enter whole shillings, like 1000 or KES 1,000. No cents.',
+    wholeShillings: 'Enter whole shillings, like 1000 or KES\u00a01,000. No cents.',
     atLeast: (n: number) => `Enter at least KES ${n.toLocaleString('en-KE')}.`,
     atMost: (n: number) => `Enter at most KES ${n.toLocaleString('en-KE')}.`,
     wholeNumber: 'Enter a whole number.',
@@ -148,10 +148,10 @@ export const S = {
     simulatorHint: 'Runs entirely in this page. No request leaves your browser. The default.',
     gateway: 'Mock M-Pesa gateway',
     gatewayHint:
-      'A request to the owner’s mock gateway, in mock mode: no real prompt and no real money. Up to KES 1,000 a gift.',
+      'A request to the owner’s mock gateway, in mock mode: no real prompt and no real money. Up to KES\u00a01,000 a gift.',
     sandbox: 'Safaricom sandbox',
     sandboxHint:
-      'A real prompt to a real phone. A flat KES 1 test, kept out of every fund and statement.',
+      'A real prompt to a real phone. A flat KES\u00a01 test, kept out of every fund and statement.',
     sandboxWarn: 'Before you use the sandbox',
     sandboxWarnBody: 'This sends a real prompt to a real phone. Use only your own number.',
     sandboxAck:
@@ -173,7 +173,7 @@ export const S = {
     receipt: 'Open the receipt',
     paidLine: (kes: string, receipt: string) => `${kes} recorded. Receipt ${receipt}.`,
     testLine: (receipt: string) =>
-      `The KES 1 test succeeded. Test receipt ${receipt}. It is kept out of every fund and statement.`,
+      `The KES\u00a01 test succeeded. Test receipt ${receipt}. It is kept out of every fund and statement.`,
     offline: 'You are offline. Connect to the internet to send a prompt.',
     resumed: 'A gift was already in progress. Here it is.',
     reminder: 'Draft a reminder for next Sunday',
