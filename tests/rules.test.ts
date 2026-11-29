@@ -324,10 +324,10 @@ describe('two-counter rule', () => {
 
   test('blind: a counter sees only their own entry until both are in', () => {
     const e1 = entry(1, 10, line(1, 5));
-    assert.deepEqual(visibleEntries(11, countState([e1], []), [e1]), []);
-    assert.deepEqual(visibleEntries(10, countState([e1], []), [e1]), [e1]);
+    assert.deepEqual(visibleEntries(11, [e1]), []);
+    assert.deepEqual(visibleEntries(10, [e1]), [e1]);
     const e2 = entry(1, 11, line(1, 6));
-    assert.equal(visibleEntries(11, countState([e1, e2], []), [e1, e2]).length, 2);
+    assert.equal(visibleEntries(11, [e1, e2]).length, 2);
   });
 
   test('property: comparison is symmetric, and agreement means equal totals per key', () => {

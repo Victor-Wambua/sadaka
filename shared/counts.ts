@@ -176,11 +176,7 @@ export function canSign(counterId: number, state: CountState): CountVerdict {
  * both are in, the pair is revealed (that is how they find a difference). Entries of earlier rounds are visible
  * because they have already been compared.
  */
-export function visibleEntries<T extends CountEntry>(
-  viewerId: number,
-  state: CountState,
-  entries: readonly T[],
-): T[] {
+export function visibleEntries<T extends CountEntry>(viewerId: number, entries: readonly T[]): T[] {
   return entries.filter((e) => {
     const roundEntries = entries.filter((x) => x.round === e.round);
     return roundEntries.length >= 2 || e.counterId === viewerId;
