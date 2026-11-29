@@ -13,7 +13,7 @@ Chromium, Firefox, WebKit, and the in-app browser). _Lead_ = verified by the lea
 
 | Met | Not met | Not verified |
 | --- | ------- | ------------ |
-| 31  | NOT31   | 10           |
+| 31  | 6       | 10           |
 
 Status of this project: **built and awaiting the lead's review**, not accepted (quality bar, section 14, rule 8).
 
