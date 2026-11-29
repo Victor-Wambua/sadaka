@@ -279,7 +279,15 @@ export async function createGiftRequest(
     recordFailure(ctx.db, now, 'gift:global', { ...GLOBAL_LIMIT, limit: 120 });
     const created = nairobiDate(now);
     let id = '';
+    let raced = undefined as RequestRow | undefined;
     tx(ctx.db, () => {
+      // Two requests with the same key can both get past the check above (it awaits the phone hash). Only one inserts.
+      raced = get<RequestRow>(
+        ctx.db,
+        'SELECT * FROM gift_requests WHERE idem_key = ?',
+        input.idempotencyKey,
+      );
+      if (raced) return;
       for (let attempt = 0; attempt < 5; attempt += 1) {
         id = `G${shortId(9)}`;
         if (!rowById(ctx.db, id)) break;
@@ -309,6 +317,7 @@ export async function createGiftRequest(
         funds: input.lines.length,
       });
     });
+    if (raced) return view(ctx, raced);
     row = rowById(ctx.db, id) as RequestRow;
     return send(ctx, gw, row, phone, input.scenario);
   }

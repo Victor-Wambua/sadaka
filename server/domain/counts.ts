@@ -335,7 +335,8 @@ export interface CountEntryView {
   round: number;
   counterName: string;
   yours: boolean;
-  lines: { fundId: number; fundName: string; memberNo: string | null; amountKes: number }[];
+  /** `memberNo` is present only for the counters and the treasurer. For everyone else the key is absent, not null. */
+  lines: { fundId: number; fundName: string; memberNo?: string | null; amountKes: number }[];
   totalKes: number;
 }
 
@@ -350,7 +351,7 @@ export interface CountDetail {
     agree: boolean;
     differences: {
       fundName: string;
-      memberNo: string | null;
+      memberNo?: string | null;
       a: number;
       b: number;
       delta: number;
@@ -411,7 +412,6 @@ export function countDetail(ctx: Ctx, countId: number): CountDetail {
       : [...totalsByFund(e.lines)].map(([fundId, amountKes]) => ({
           fundId,
           fundName: funds.get(fundId) ?? '',
-          memberNo: null,
           amountKes,
         })),
     totalKes: totalOf(e.lines),
@@ -450,13 +450,31 @@ export function countDetail(ctx: Ctx, countId: number): CountDetail {
     comparison: cmp
       ? {
           agree: cmp.agree,
-          differences: cmp.differences.map((d) => ({
-            fundName: funds.get(d.fundId) ?? '',
-            memberNo: showMembers && d.memberId !== null ? formatMemberNo(d.memberId) : null,
-            a: d.a,
-            b: d.b,
-            delta: d.delta,
-          })),
+          differences: showMembers
+            ? cmp.differences.map((d) => ({
+                fundName: funds.get(d.fundId) ?? '',
+                memberNo: d.memberId === null ? null : formatMemberNo(d.memberId),
+                a: d.a,
+                b: d.b,
+                delta: d.delta,
+              }))
+            : // Everyone else sees the difference per fund, never per envelope.
+              [
+                ...cmp.differences
+                  .reduce((m, d) => {
+                    const t = m.get(d.fundId) ?? { a: 0, b: 0 };
+                    m.set(d.fundId, { a: t.a + d.a, b: t.b + d.b });
+                    return m;
+                  }, new Map<number, { a: number; b: number }>())
+                  .entries(),
+              ]
+                .map(([fundId, t]) => ({
+                  fundName: funds.get(fundId) ?? '',
+                  a: t.a,
+                  b: t.b,
+                  delta: t.b - t.a,
+                }))
+                .filter((d) => d.delta !== 0),
         }
       : null,
     notes: all<{ round: number; kind: string; note: string; at: number }>(

@@ -42,7 +42,7 @@ export const DEMO_STAFF = [
   { username: 'treasurer', name: 'Njeri', role: 'treasurer' },
   { username: 'counter1', name: 'Baraka', role: 'counter' },
   { username: 'counter2', name: 'Halima', role: 'counter' },
-  { username: 'chair', name: 'Mzee Otieno', role: 'committee' },
+  { username: 'chair', name: 'Mzee Kibet', role: 'committee' },
   { username: 'secretary', name: 'Amani', role: 'committee' },
   { username: 'pastor', name: 'Pastor Joseph', role: 'pastor' },
   { username: 'auditor', name: 'Wangari', role: 'auditor' },
@@ -105,7 +105,7 @@ export interface Base {
 export async function seedBase(db: Db, o: SeedOptions): Promise<Base> {
   run(
     db,
-    `INSERT INTO church (id, name, place, retention_years) VALUES (1, 'Neema Chapel (demo)', 'Nairobi, an invented church', 7)`,
+    `INSERT INTO church (id, name, place, retention_years) VALUES (1, 'Mwangaza Chapel (demo)', 'Nairobi, an invented church', 7)`,
   );
   const sys: Ctx = { db, now: () => o.now, actor: SYSTEM_ACTOR, requestId: 'seed' };
   const users: Record<string, Actor> = {};

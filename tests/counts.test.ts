@@ -169,7 +169,7 @@ describe('the Sunday count: two different counters, blind, signed', () => {
     for (const c of [w.chair, w.auditor]) {
       const d = countDetail(c, id);
       assert.ok(d.entries.length === 2);
-      assert.ok(d.entries.every((e) => e.lines.every((l) => l.memberNo === null)));
+      assert.ok(d.entries.every((e) => e.lines.every((l) => !('memberNo' in l))));
     }
     assert.ok(countDetail(w.treasurer, id).entries[0]?.lines.some((l) => l.memberNo !== null));
     assert.throws(() => countDetail(w.pastor, id), /Your role cannot see that/);

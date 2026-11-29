@@ -6,6 +6,7 @@ import { conflict, notFound, unprocessable } from '../lib/errors.ts';
 import { audit } from './audit.ts';
 import type { Ctx } from './context.ts';
 import { need } from './guard.ts';
+import { applyReviewedRequest } from './giftRequests.ts';
 import { recordGift } from './gifts.ts';
 import { knownSerials } from './members.ts';
 import { listFunds } from './setup.ts';
@@ -264,8 +265,22 @@ export function resolveException(ctx: Ctx, id: number, input: ResolveInput): voi
       audit(ctx, 'exception.dismiss', 'exception', id, { amount: ex.amount_kes });
       return;
     }
-    if (ex.kind !== 'paybill_unmatched')
-      throw unprocessable('Use the gateway review action for that item.', 'action');
+    if (ex.kind === 'gateway_review') {
+      // A gift by prompt that the gateway flagged: the treasurer checked the M-Pesa statement and the money is there.
+      const [, provider = '', paymentId = ''] = ex.source_ref.split(':');
+      const r = applyReviewedRequest(ctx, paymentId, provider);
+      run(
+        ctx.db,
+        `UPDATE exceptions SET status = 'resolved', resolution = ?, gift_id = ?, resolved_by = ?, resolved_at = ? WHERE id = ?`,
+        input.note.trim().slice(0, 300),
+        r.giftId,
+        ctx.actor.id,
+        ctx.now(),
+        id,
+      );
+      audit(ctx, 'exception.apply', 'exception', id, { amount: ex.amount_kes, giftId: r.giftId });
+      return;
+    }
     let memberId: number | null = null;
     if (input.memberNo && input.memberNo.trim() !== '') {
       const p = parseMemberNo(input.memberNo);
