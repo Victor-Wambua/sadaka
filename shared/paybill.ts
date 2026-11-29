@@ -82,7 +82,7 @@ export function splitCsv(text: string): string[][] {
 export function parseNairobiTime(input: string): { ms: number; date: string } | null {
   const t = input.trim();
   let y: number, mo: number, d: number;
-  let rest = '';
+  let rest: string;
   let m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](.*))?$/.exec(t);
   if (m) {
     [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];

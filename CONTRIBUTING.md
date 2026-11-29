@@ -23,7 +23,7 @@ Node 22.13 or newer. If Playwright's bundled Chromium does not match your Playwr
    `verifyBooks`.
 3. **A new money or privacy rule needs a test that fails without it**: a property test where it is an invariant,
    an exhaustive table where it is a finite rule, a regression test for any bug.
-3a. **Giving is private.** Nothing that returns an individual's giving may be reachable by a role other than the
+   3a. **Giving is private.** Nothing that returns an individual's giving may be reachable by a role other than the
    treasurer (or masked, for the auditor). `tests/privacy.test.ts` calls every route as every role and will fail
    if a new route leaks. A new route must be classified there, not silenced.
 4. **Recording money is idempotent** (a `source_ref` and an `Idempotency-Key`), and a gateway success is applied

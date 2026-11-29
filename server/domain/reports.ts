@@ -326,7 +326,7 @@ export function fundLedger(ctx: Ctx, fundId: number, period: string | null): Fun
         m.refId,
       );
       const memberRef =
-        g?.member_id == null
+        g?.member_id === null || g?.member_id === undefined
           ? null
           : view === 'rows'
             ? formatMemberNo(g.member_id)

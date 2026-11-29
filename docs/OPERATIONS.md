@@ -4,11 +4,11 @@ What was deployed, created or written outside the repository, and how to undo it
 
 ## Created or changed outside the repository
 
-| What | Where | When | How to undo |
-|---|---|---|---|
-| GitHub Pages site (build type: workflow) | `Victor-Wambua/sadaka` settings, serving `https://victor-wambua.github.io/sadaka/` | 2026-11-29 | `gh api -X DELETE repos/Victor-Wambua/sadaka/pages` |
-| Repository description, homepage and topics | `Victor-Wambua/sadaka` | 2026-11-29 | `gh repo edit Victor-Wambua/sadaka --homepage "" --description ""` and remove topics |
-| Release `v0.1.0` | `Victor-Wambua/sadaka` releases | 2026-11-29 | `gh release delete v0.1.0 --yes && git push origin :refs/tags/v0.1.0` |
+| What                                        | Where                                                                              | When       | How to undo                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------ |
+| GitHub Pages site (build type: workflow)    | `Victor-Wambua/sadaka` settings, serving `https://victor-wambua.github.io/sadaka/` | 2026-11-29 | `gh api -X DELETE repos/Victor-Wambua/sadaka/pages`                                  |
+| Repository description, homepage and topics | `Victor-Wambua/sadaka`                                                             | 2026-11-29 | `gh repo edit Victor-Wambua/sadaka --homepage "" --description ""` and remove topics |
+| Release `v0.1.0`                            | `Victor-Wambua/sadaka` releases                                                    | 2026-11-29 | `gh release delete v0.1.0 --yes && git push origin :refs/tags/v0.1.0`                |
 
 No Cloudflare resource, database, secret or cloud account was created. No other repository was written to. No
 payment was sent to any gateway, mock or real, by the builder.

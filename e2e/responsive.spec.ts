@@ -54,7 +54,7 @@ test('numbers never break: no figure is split across two lines at 320 or 360 px'
         document.querySelector('main') as Node,
         NodeFilter.SHOW_TEXT,
       );
-      const figure = /(KES[\s ]*)?\d[\d,]*(\.\d+)?/g;
+      const figure = /(KES[\s\u00a0]*)?\d[\d,]*(\.\d+)?/g;
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const text = n.textContent ?? '';
         for (const m of text.matchAll(figure)) {

@@ -53,7 +53,10 @@ const PERSON_KEYS = [
 function keysIn(value: unknown, found: Set<string> = new Set()): Set<string> {
   if (Array.isArray(value)) value.forEach((v) => keysIn(v, found));
   else if (value && typeof value === 'object')
-    for (const [k, v] of Object.entries(value)) (found.add(k), keysIn(v, found));
+    for (const [k, v] of Object.entries(value)) {
+      found.add(k);
+      keysIn(v, found);
+    }
   return found;
 }
 
