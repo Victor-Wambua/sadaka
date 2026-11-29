@@ -9,17 +9,9 @@ import { GatewayError, type CreatePaymentInput, type Gateway } from './client.ts
  * time elapsed since the payment was created. It exists so the whole payment flow, including its
  * failure paths, can be exercised offline and in CI without ever calling a live gateway.
  */
-export const SCENARIOS = [
-  'success',
-  'insufficient_funds',
-  'wrong_pin',
-  'cancelled_by_user',
-  'timeout_no_callback',
-  'duplicate_callback',
-  'late_success',
-  'callback_then_query_disagree',
-] as const;
-export type Scenario = (typeof SCENARIOS)[number];
+import { SCENARIOS, type Scenario } from '../../shared/gateway.ts';
+export { SCENARIOS };
+export type { Scenario };
 
 export const SCENARIO_LABEL: Record<Scenario, string> = {
   success: 'The customer approves',

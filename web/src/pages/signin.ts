@@ -1,4 +1,5 @@
-import { DEMO_ACCOUNTS, type Demo } from '../runtime/runtime.ts';
+import { DEMO_ACCOUNTS } from '../demoAccounts.ts';
+import type { Demo } from '../runtime/runtime.ts';
 import { ApiError } from '../lib/api.ts';
 import { buildForm, notice } from '../lib/components.ts';
 import { h } from '../lib/dom.ts';

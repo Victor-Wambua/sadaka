@@ -15,7 +15,8 @@ import { createSimulator, type SimulatorState } from '../../../server/gateway/si
 import type { Gateways } from '../../../server/domain/giftRequests.ts';
 import { randomHex } from '../../../server/lib/crypto.ts';
 import { DEMO_PIN_HASH } from '../../../server/seed/demoPinHash.ts';
-import { DEMO_PIN, seedDemo } from '../../../server/seed/seed.ts';
+import { seedDemo } from '../../../server/seed/seed.ts';
+import { DEMO_PIN } from '../demoAccounts.ts';
 import { daysBetween, nairobiDate } from '../../../shared/time.ts';
 import { CookieJar } from './cookies.ts';
 import { GATEWAY_KEY, GATEWAY_URL, SANDBOX_URL } from './gatewayConfig.ts';
@@ -23,44 +24,6 @@ import { clearSnapshot, loadSnapshot, saveSnapshot } from './storage.ts';
 import { installResponseCookieCapture, makeApiFetch } from './transport.ts';
 
 const SIM_KEY = 'sadaka-demo:simulator';
-/** The demo's sign-in PIN is shown on the sign-in page: these accounts and this data are invented. */
-export const DEMO_ACCOUNTS = [
-  {
-    username: 'treasurer',
-    label: 'Treasurer (Njeri)',
-    note: 'Everything about money: counts, paybill, funds, members, statements, close',
-  },
-  {
-    username: 'counter1',
-    label: 'Cash counter (Baraka)',
-    note: 'Enters and signs the Sunday count',
-  },
-  {
-    username: 'counter2',
-    label: 'Cash counter (Halima)',
-    note: 'The second counter: a different person, who counts on their own',
-  },
-  {
-    username: 'chair',
-    label: 'Committee chair (Mzee Kibet)',
-    note: 'Approves expenses and transfers; sees aggregates only',
-  },
-  {
-    username: 'secretary',
-    label: 'Committee secretary (Amani)',
-    note: 'A second committee member, for decisions the chair proposed',
-  },
-  {
-    username: 'pastor',
-    label: 'Pastor (Pastor Joseph)',
-    note: 'Reports and fund balances. No individual’s giving, by design',
-  },
-  {
-    username: 'auditor',
-    label: 'Auditor (Wangari)',
-    note: 'A read-only ledger with masked giver identifiers',
-  },
-] as const;
 
 export interface Demo {
   /** Whether the demo is being written to IndexedDB (false when the browser blocks storage). */

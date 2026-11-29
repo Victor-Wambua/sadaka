@@ -97,3 +97,16 @@ export function reviewAdvice(flags: string[]): { why: string; steps: string[] } 
     steps: [check, 'Apply it if the money is there; otherwise dismiss it with a note.'],
   };
 }
+
+/** The outcomes the demo can pretend a giver chooses. The simulator implements each; the give form lists them. */
+export const SCENARIOS = [
+  'success',
+  'insufficient_funds',
+  'wrong_pin',
+  'cancelled_by_user',
+  'timeout_no_callback',
+  'duplicate_callback',
+  'late_success',
+  'callback_then_query_disagree',
+] as const;
+export type Scenario = (typeof SCENARIOS)[number];

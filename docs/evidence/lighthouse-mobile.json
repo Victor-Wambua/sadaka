@@ -1,0 +1,30 @@
+{
+  "measuredAt": "2026-11-29T20:10:54.077Z",
+  "url": "http://localhost:4414/ (the giving page, the landing screen that needs no sign-in)",
+  "lighthouseVersion": "13.6.0",
+  "scores": {
+    "performance": 90,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "audits": {
+    "first-contentful-paint": "0.8 s",
+    "largest-contentful-paint": "3.6 s",
+    "cumulative-layout-shift": "0",
+    "total-blocking-time": "40 ms",
+    "interactive": "3.6 s",
+    "speed-index": "0.8 s",
+    "total-byte-weight": "Total size was 436 KiB"
+  },
+  "notFullScore": [
+    "largest-contentful-paint: 0.61",
+    "max-potential-fid: 0.98",
+    "interactive: 0.91",
+    "valid-source-maps: 0",
+    "unused-javascript: 0",
+    "bf-cache: 0",
+    "network-dependency-tree-insight: 0",
+    "render-blocking-insight: 0"
+  ]
+}

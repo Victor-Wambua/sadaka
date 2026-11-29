@@ -24,13 +24,15 @@ const sized = files
     return { name: f.name, raw: buf.length, gzip: gzipSync(buf).length };
   });
 const sum = (xs, k) => xs.reduce((s, x) => s + x[k], 0);
-const js = sized.filter((f) => f.name.endsWith('.js') && f.name !== 'sw.js');
+const allJs = sized.filter((f) => f.name.endsWith('.js') && f.name !== 'sw.js');
+const js = allJs.filter((f) => !f.name.includes('/runtime-'));
+const lazyJs = allJs.filter((f) => f.name.includes('/runtime-'));
 const css = sized.filter((f) => f.name.endsWith('.css'));
 const wasm = sized.filter((f) => f.name.endsWith('.wasm'));
 const html = sized.filter((f) => f.name === 'index.html');
 const firstLoad = [
   ...html,
-  ...js,
+  ...allJs,
   ...css,
   ...wasm,
   ...sized.filter((f) => ['favicon.svg', 'manifest.webmanifest'].includes(f.name)),
@@ -38,6 +40,7 @@ const firstLoad = [
 const bundle = {
   shellJsGzip: sum(js, 'gzip'),
   shellJsRaw: sum(js, 'raw'),
+  lazyJsGzip: sum(lazyJs, 'gzip'),
   cssGzip: sum(css, 'gzip'),
   wasmGzip: sum(wasm, 'gzip'),
   htmlGzip: sum(html, 'gzip'),

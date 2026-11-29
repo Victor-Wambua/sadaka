@@ -2,7 +2,8 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
 import './styles/print.css';
-import { startDemo } from './runtime/runtime.ts';
+import type { Demo } from './runtime/runtime.ts';
+import { DEMO_PIN } from './demoAccounts.ts';
 import { can, type Permission } from '../../shared/permissions.ts';
 import { buildShell } from './shell.ts';
 import { signInPage } from './pages/signin.ts';
@@ -33,13 +34,34 @@ const boot = document.getElementById('boot');
 const mount = document.getElementById('app') as HTMLElement;
 
 async function main(): Promise<void> {
-  const demo = await startDemo();
+  // The page is painted first. The database engine (SQLite as WebAssembly, the biggest thing here) and the server code
+  // are a separate chunk, fetched while the shell is already on screen, so the first paint never waits for them.
+  const demoReady: Promise<Demo> = import('./runtime/runtime.ts').then((m) => m.startDemo());
+  demoReady.catch(() => undefined);
+  let real: Demo | null = null;
+  const demo: Demo = {
+    persistence: () => real?.persistence() ?? 'saved',
+    seededOn: '',
+    pin: DEMO_PIN,
+    reset: async () => (await demoReady).reset(),
+  };
   const shell = buildShell(demo, () => {
     clearToasts();
     location.hash = '#/signin';
   });
   mount.replaceChildren(shell.root);
   boot?.remove();
+  shell.refresh();
+  shell.outlet.replaceChildren(
+    h(
+      'div',
+      { class: 'stack' },
+      h('h1', { id: 'page-title', tabindex: '-1' }, S.app),
+      h('p', { class: 'muted' }, 'Church giving by fund.'),
+      h('div', { class: 'skeleton', role: 'status' }, S.demo.preparing),
+    ),
+  );
+  real = await demoReady;
   await restore();
   shell.refresh();
 

@@ -1,6 +1,6 @@
 import type { MemberListItem } from '../../../server/domain/members.ts';
 import type { Statement } from '../../../server/domain/statements.ts';
-import { VIEW_REASON_LABEL } from '../../../server/domain/statements.ts';
+import { VIEW_REASON_LABEL } from '../../../shared/viewReasons.ts';
 import { api } from '../lib/api.ts';
 import { toast } from '../lib/announce.ts';
 import {

@@ -181,17 +181,9 @@ export async function selfStatement(
   return st;
 }
 
-export type ViewReason = 'statement_request' | 'reconcile_receipt' | 'member_query';
-export const VIEW_REASONS: readonly ViewReason[] = [
-  'statement_request',
-  'reconcile_receipt',
-  'member_query',
-];
-export const VIEW_REASON_LABEL: Record<ViewReason, string> = {
-  statement_request: 'The member asked for a statement',
-  reconcile_receipt: 'Checking a receipt or a payment',
-  member_query: 'The member asked about their giving',
-};
+import { VIEW_REASON_LABEL, VIEW_REASONS, type ViewReason } from '../../shared/viewReasons.ts';
+export { VIEW_REASON_LABEL, VIEW_REASONS };
+export type { ViewReason };
 
 /** The treasurer opens one member's giving. Every call is written to the access log first, so a view cannot go unrecorded. */
 export function treasurerView(

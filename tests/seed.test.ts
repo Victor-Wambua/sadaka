@@ -7,9 +7,14 @@ import { DEMO_PIN_HASH } from '../server/seed/demoPinHash.ts';
 import { DEMO_FIRST_NAMES, DEMO_PIN, seedDemo, sundaysSince } from '../server/seed/seed.ts';
 import { nairobiDate } from '../shared/time.ts';
 import { startOfNairobiDay } from '../shared/time.ts';
+import { DEMO_PIN as PAGE_PIN } from '../web/src/demoAccounts.ts';
 import { openTestDb, TEST_CONFIG } from './helpers.ts';
 
 describe('the demo seed', () => {
+  it('the PIN the sign-in page prints is the seed’s PIN', () => {
+    assert.equal(PAGE_PIN, DEMO_PIN);
+  });
+
   it('the precomputed PIN hash still matches the public demo PIN', async () => {
     assert.equal(await verifySecret(DEMO_PIN, DEMO_PIN_HASH), true);
     assert.equal(await verifySecret('000000', DEMO_PIN_HASH), false);

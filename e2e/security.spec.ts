@@ -38,7 +38,9 @@ test('markup typed into a field is shown as text and runs nothing', async ({ pag
   await signInAs(page, 'treasurer');
   await page.goto('/#/members');
   await page.getByRole('button', { name: 'Add a member' }).click();
-  await page.getByLabel('First name').fill('<img src=x onerror=alert(1)>');
+  await page
+    .getByRole('textbox', { name: 'First name', exact: true })
+    .fill('<img src=x onerror=alert(1)>');
   await page.getByLabel(/consent note and agrees/).check();
   await page.getByRole('dialog').getByRole('button', { name: 'Add the member' }).click();
   await expect(page.getByText(/first name only/i)).toBeVisible();

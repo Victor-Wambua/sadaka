@@ -1128,3 +1128,12 @@ table.compact th[scope='row'] {
 .fold[open] > summary::before {
   transform: rotate(90deg);
 }
+
+/* A placeholder as tall as the giving form, so the footer does not jump when the real page replaces it. */
+.skeleton {
+  min-height: 46rem;
+  padding: var(--s4);
+  border: var(--rule-w) dashed var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+}

@@ -1,9 +1,9 @@
 import type { GiftRequestView } from '../../../server/domain/giftRequests.ts';
-import { SCENARIOS } from '../../../server/gateway/simulator.ts';
 import {
   PROVIDER_LABEL,
   SANDBOX_CHARGE_KES,
   MOCK_GATEWAY_CAP_KES,
+  SCENARIOS,
   type ProviderId,
 } from '../../../shared/gateway.ts';
 import { parseMemberNo } from '../../../shared/memberNo.ts';

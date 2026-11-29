@@ -9,17 +9,19 @@ const dir = new URL('../dist/assets', import.meta.url).pathname;
 const SHELL_JS_BUDGET = 150 * 1024;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 let js = 0;
+let lazy = 0;
 let css = 0;
 let wasm = 0;
 for (const f of readdirSync(dir)) {
   if (f.endsWith('.map')) continue;
   const gz = gzipSync(readFileSync(`${dir}/${f}`)).length;
-  if (f.endsWith('.js')) js += gz;
+  if (f.endsWith('.js') && f.startsWith('runtime-')) lazy += gz;
+  else if (f.endsWith('.js')) js += gz;
   else if (f.endsWith('.css')) css += gz;
   else if (f.endsWith('.wasm')) wasm += gz;
 }
 console.log(
-  `shell JS ${kb(js)} gzip (budget ${kb(SHELL_JS_BUDGET)}), CSS ${kb(css)}, SQLite WebAssembly ${kb(wasm)} (separate)`,
+  `shell JS ${kb(js)} gzip (budget ${kb(SHELL_JS_BUDGET)}), lazy JS (server code, loaded after first paint) ${kb(lazy)}, CSS ${kb(css)}, SQLite WebAssembly ${kb(wasm)} (separate)`,
 );
 if (js > SHELL_JS_BUDGET) {
   console.error('shell JavaScript is over budget');
