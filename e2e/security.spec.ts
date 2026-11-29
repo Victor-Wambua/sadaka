@@ -46,7 +46,7 @@ test('markup typed into a field is shown as text and runs nothing', async ({ pag
   await page.keyboard.press('Escape');
   await page.goto('/#/paybill');
   await page
-    .getByLabel('Statement (CSV)')
+    .getByRole('textbox', { name: 'Statement (CSV)' })
     .fill(
       'Receipt No.,Completion Time,Paid In,A/C No.\nXSS0000001,2026-12-01 10:00:00,100,<img src=x onerror=alert(2)>',
     );

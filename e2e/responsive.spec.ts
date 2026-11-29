@@ -1,4 +1,4 @@
-import { expect, freshDemo, signInAs, test } from './fixtures.ts';
+import { expect, freshDemo, signInAs, signOut, test } from './fixtures.ts';
 
 const WIDTHS = [320, 360, 390, 412, 768, 1024, 1280, 1440, 1920];
 const VIEWS: [string, string, string][] = [
@@ -72,32 +72,26 @@ test('numbers never break: no figure is split across two lines at 320 or 360 px'
     });
     expect(bad, label).toEqual([]);
   };
+  const go = async (hash: string) => {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await expect(page.locator('#page-title')).toBeVisible();
+    await page.waitForTimeout(300);
+  };
   for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/#/');
+    await go('#/');
     await expect(page.getByRole('heading', { level: 1, name: /Give/ })).toBeVisible();
     await broken(`give at ${width}`);
-    for (const [who, path] of [
-      ['treasurer', '/staff'],
-      ['treasurer', '/funds'],
-      ['treasurer', '/fund/1'],
-      ['treasurer', '/reports'],
-      ['treasurer', '/months'],
-      ['counter1', '/counts'],
-    ] as const) {
-      if (who !== 'treasurer' || path === '/staff') {
-        await page.goto('/#/signin').catch(() => undefined);
-        if (await page.getByRole('button', { name: 'Sign out' }).count())
-          await page.getByRole('button', { name: 'Sign out' }).click();
-        await signInAs(page, who);
-      }
-      await page.goto(`/#${path}`);
-      await expect(page.locator('#page-title')).toBeVisible();
-      await page.waitForTimeout(300);
-      await broken(`${who}${path} at ${width}`);
+    await signInAs(page, 'treasurer');
+    for (const path of ['/staff', '/funds', '/fund/1', '/reports', '/months']) {
+      await go(`#${path}`);
+      await broken(`treasurer${path} at ${width}`);
     }
-    if (await page.getByRole('button', { name: 'Sign out' }).count())
-      await page.getByRole('button', { name: 'Sign out' }).click();
+    await signOut(page);
+    await signInAs(page, 'counter1');
+    await go('#/counts');
+    await broken(`counter1/counts at ${width}`);
+    await signOut(page);
   }
 });
 
@@ -121,7 +115,10 @@ test('200 % text size: nothing is cut off on the giving page and a staff screen'
 }) => {
   await freshDemo(page);
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  // The page's content policy forbids a <style> element; setting a property through the CSSOM is allowed.
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty('font-size', '200%', 'important'),
+  );
   await page.goto('/#/');
   await expect(page.getByRole('button', { name: 'Send the M-Pesa prompt' })).toBeVisible();
   expect(

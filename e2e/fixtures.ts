@@ -32,9 +32,11 @@ export const test = base.extend<{ hosts: Set<string>; errors: string[] }>({
 export { expect };
 
 /** A visit that starts from the seeded demo: browser storage cleared, the date pinned, then the page loaded again. */
-export async function freshDemo(page: Page): Promise<void> {
-  await page.clock.install({ time: TODAY });
-  await page.clock.resume();
+export async function freshDemo(page: Page, opts: { pinDate?: boolean } = {}): Promise<void> {
+  if (opts.pinDate !== false) {
+    await page.clock.install({ time: TODAY });
+    await page.clock.resume();
+  }
   await page.goto('/');
   // Let the first load finish, so clearing storage and loading again never aborts a download in flight.
   await page.waitForFunction(() => document.documentElement.dataset.demoReady === 'true', null, {

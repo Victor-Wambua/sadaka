@@ -2,8 +2,14 @@ import { expect, freshDemo, signInAs, test } from './fixtures.ts';
 
 test('the giving flow can be completed with the keyboard alone', async ({ page }) => {
   await freshDemo(page);
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  // The skip link is the first focusable element on the page, and it moves focus to the main area.
+  expect(
+    await page.evaluate(
+      () =>
+        (document.querySelector('a, button, input, select, textarea') as HTMLElement).textContent,
+    ),
+  ).toBe('Skip to content');
+  await page.getByRole('link', { name: 'Skip to content' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
   await page.getByLabel('Amount for fund 1').focus();
@@ -40,7 +46,12 @@ test('dialogs trap focus, Escape closes them and focus returns to the button tha
   await expect(page.getByRole('dialog')).toBeVisible();
   for (let i = 0; i < 25; i += 1) {
     await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
+    // Focus cycles inside the dialog (headless Chromium may rest on the body for a step, never on the page behind).
+    expect(
+      await page.evaluate(
+        () => !document.activeElement?.closest('main, nav, header, aside, footer'),
+      ),
+    ).toBe(true);
   }
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);

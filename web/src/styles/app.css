@@ -1043,7 +1043,7 @@ table.compact th[scope='row'] {
 
 /* ---- the demo banner: one line on a phone, the rest behind Details ---------------------------------------- */
 .demo-bar {
-  padding: var(--s1) var(--gutter);
+  padding-block: 0;
 }
 .demo-line {
   display: flex;
@@ -1094,7 +1094,7 @@ table.compact th[scope='row'] {
     font-size: var(--step-2);
   }
 }
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .glance dd {
     font-size: var(--step-3);
   }
