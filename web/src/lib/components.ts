@@ -195,6 +195,8 @@ export function dataTable<T>(opts: {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     table.classList.toggle('is-cards', width < (opts.wide ? 52 : 36) * rem);
   };
+  // Decide from the main area's width straight away, so a table never flashes in its wide form on a phone before the observer runs.
+  apply(document.getElementById('main')?.clientWidth || window.innerWidth);
   if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
   else
     new ResizeObserver((entries) =>

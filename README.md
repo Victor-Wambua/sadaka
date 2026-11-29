@@ -6,8 +6,8 @@ member's giving.
 **[Live demo](https://victor-wambua.github.io/sadaka/) | [Source](https://github.com/Victor-Wambua/sadaka) | [Case study](docs/CASE-STUDY.md)**
 · [Decisions](docs/DECISIONS.md) · [Threat model](docs/THREATS.md) · [Acceptance](docs/ACCEPTANCE.md)
 
-| Giving, on a phone | The count, with a difference | The pastor's view, on a desktop |
-|---|---|---|
+| Giving, on a phone                                                | The count, with a difference                                                                         | The pastor's view, on a desktop                                                      |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ![The giving page at 390 px](docs/screenshots/give-390-light.png) | ![A count where the two counters differ, at 390 px](docs/screenshots/count-difference-390-light.png) | ![The pastor's overview at 1440 px](docs/screenshots/pastor-overview-1440-light.png) |
 
 Everything in the demo is invented: the church, every name, every phone number and every shilling. It runs the real
@@ -53,17 +53,17 @@ suite also runs against the browser's engine.
 
 **The main flows**
 
-1. *Give by prompt*: choose funds and amounts, enter the M-Pesa number and (optionally) a member number, approve the prompt.
+1. _Give by prompt_: choose funds and amounts, enter the M-Pesa number and (optionally) a member number, approve the prompt.
    The page shows "Confirming" until the gateway says `succeeded`; only then is a gift recorded, with a gapless receipt.
-2. *Sunday count*: counter 1 and counter 2 each enter the count (loose offering per fund, envelopes by member number) without
+2. _Sunday count_: counter 1 and counter 2 each enter the count (loose offering per fund, envelopes by member number) without
    seeing each other's figures. A difference is kept as a review note and both count again; an agreement is signed by both and
    posts one cash entry, its gifts and its journal entry.
-3. *Paybill*: paste or load the CSV; the account field is matched to a member number and a fund; guesses are suggestions only;
+3. _Paybill_: paste or load the CSV; the account field is matched to a member number and a fund; guesses are suggestions only;
    everything else goes to the exceptions queue.
-4. *Spending*: a proposal, then a decision by a different person with a reason. A restricted fund refuses an off-purpose
+4. _Spending_: a proposal, then a decision by a different person with a reason. A restricted fund refuses an off-purpose
    expense and never goes below zero; a transfer out of a restricted fund is a labelled release of restriction.
-5. *Statements and reports*: a member's annual statement after a number-plus-phone check; a monthly report of aggregates only.
-6. *Month close*: freezes the month by trigger; an audited reopen by the committee.
+5. _Statements and reports_: a member's annual statement after a number-plus-phone check; a monthly report of aggregates only.
+6. _Month close_: freezes the month by trigger; an audited reopen by the committee.
 
 ## Run it locally
 
@@ -93,18 +93,18 @@ CI never calls a live gateway. The browser tests block the gateway hosts and ass
 
 ## What is verified and what is not
 
-| Claim | Evidence | Label |
-|---|---|---|
-| Fund balances equal their journal sums; restricted funds never go negative or pay off-purpose; a cash entry has two distinct agreeing signers; receipts gapless; append-only tables; a closed month is frozen | `tests/rules.test.ts`, `tests/invariants.test.ts` (property tests and raw-SQL attacks), `tests/counts.test.ts` | Verified by script |
-| The pastor, committee and a counter cannot read an individual's giving through any route | `tests/privacy.test.ts` calls every registered route as each role | Verified by script |
-| 228 tests, on both SQLite engines; domain coverage 97.0 % lines, 91.5 % branches | `docs/evidence/tests.txt`, `docs/evidence/coverage.txt` | Verified by script |
-| Core flows on Chromium, Firefox, WebKit; axe: no serious or critical issue on every view at 320 and 1440 px, light and dark; keyboard, 200 % text, print, offline | `e2e/`, `docs/evidence/axe-results.json` | Verified by script, and viewed in a browser by the builder |
-| Lighthouse mobile 90 / 100 / 100 / 100; CLS 0.04; INP 48 ms | `docs/evidence/lighthouse-mobile.json`, `docs/evidence/performance.json` | Verified by script (lab) |
-| LCP on the throttled profile (4x CPU, Slow 4G) | 3.2 to 3.6 s, **over the 2.5 s budget**: the landing form needs the database engine | **Not met**, recorded |
-| First-load transfer under 300 KB | 441 KB gzip, of which the SQLite WebAssembly is 337 KB; the JavaScript that paints the first screen is 34 KB | **Not met**, recorded |
-| A real phone, tablet, screen reader, Samsung Internet, Safari on iOS | not run | **Not verified on physical devices**; the owner's checklist is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) |
-| A real M-Pesa prompt | not sent by the builder | **Not verified**; the owner tests the sandbox on their own phone |
-| The lead's independent Chrome pass | pending | **Not yet recorded** |
+| Claim                                                                                                                                                                                                         | Evidence                                                                                                       | Label                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Fund balances equal their journal sums; restricted funds never go negative or pay off-purpose; a cash entry has two distinct agreeing signers; receipts gapless; append-only tables; a closed month is frozen | `tests/rules.test.ts`, `tests/invariants.test.ts` (property tests and raw-SQL attacks), `tests/counts.test.ts` | Verified by script                                                                                         |
+| The pastor, committee and a counter cannot read an individual's giving through any route                                                                                                                      | `tests/privacy.test.ts` calls every registered route as each role                                              | Verified by script                                                                                         |
+| 228 tests, on both SQLite engines; domain coverage 97.0 % lines, 91.5 % branches                                                                                                                              | `docs/evidence/tests.txt`, `docs/evidence/coverage.txt`                                                        | Verified by script                                                                                         |
+| Core flows on Chromium, Firefox, WebKit; axe: no serious or critical issue on every view at 320 and 1440 px, light and dark; keyboard, 200 % text, print, offline                                             | `e2e/`, `docs/evidence/axe-results.json`                                                                       | Verified by script, and viewed in a browser by the builder                                                 |
+| Lighthouse mobile 90 / 100 / 100 / 100; CLS 0.04; INP 48 ms                                                                                                                                                   | `docs/evidence/lighthouse-mobile.json`, `docs/evidence/performance.json`                                       | Verified by script (lab)                                                                                   |
+| LCP on the throttled profile (4x CPU, Slow 4G)                                                                                                                                                                | 3.2 to 3.6 s, **over the 2.5 s budget**: the landing form needs the database engine                            | **Not met**, recorded                                                                                      |
+| First-load transfer under 300 KB                                                                                                                                                                              | 441 KB gzip, of which the SQLite WebAssembly is 337 KB; the JavaScript that paints the first screen is 34 KB   | **Not met**, recorded                                                                                      |
+| A real phone, tablet, screen reader, Samsung Internet, Safari on iOS                                                                                                                                          | not run                                                                                                        | **Not verified on physical devices**; the owner's checklist is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) |
+| A real M-Pesa prompt                                                                                                                                                                                          | not sent by the builder                                                                                        | **Not verified**; the owner tests the sandbox on their own phone                                           |
+| The lead's independent Chrome pass                                                                                                                                                                            | pending                                                                                                        | **Not yet recorded**                                                                                       |
 
 What is real in the demo: the server code, the money rules, the privacy rules, the gateway client, idempotency, polling and
 the rule that a gift counts only when the gateway says `succeeded`. What is simulated: the church and its data, and the Daraja
@@ -113,23 +113,23 @@ side of M-Pesa (the in-browser simulator, or the owner's mock gateway). Two KES 
 
 ## Failure modes
 
-| What happens | What the app does |
-|---|---|
-| The network drops during a prompt | The request row and its idempotency key are saved first; the page keeps showing "Confirming" and a retry reuses the key, so nothing is charged twice |
-| The gateway is slow, or answers late | The page polls with back-off and honours `Retry-After`; a timed-out prompt is watched a little longer; nothing is recorded until `succeeded` |
-| The callback never arrives | After the deadline the gift is `timed_out` and recorded as nothing; the message says "do not give twice" |
-| The callback arrives twice | Recording is idempotent by gateway payment id and M-Pesa receipt: one gift, one receipt |
-| It arrives late, or M-Pesa does not confirm the success | `needs_review`: never applied on its own; it goes to the exceptions queue with plain next steps |
-| It arrives after the month was closed | Booked in the open month, flagged late; the closed month's figures do not change |
-| The browser reloads mid-payment | The gift id is kept for the tab; the page resumes the same request |
-| Two counters disagree | The difference is a review note; both count again (up to five rounds); nothing posts until two agree and both sign |
-| One person tries to be both counters | Refused by code and by trigger |
-| A restricted fund is asked to pay off-purpose, or overspent | Refused, with the reason and what to do next; the database refuses it too |
-| A wrong member number on a paybill line | Never applied; queued with a suggestion for a person to confirm |
-| The same paybill file is imported twice | Each line is identified by its M-Pesa receipt: recorded once |
-| Two people act on the same thing at once | One transaction per action; one winner; tests race the pairs |
-| Storage is full or blocked | The demo says so and runs in memory; the page tells the visitor it will not be saved |
-| The clock is wrong | Business time is injected; the month and the check use Nairobi time; tests never read the real date |
+| What happens                                                | What the app does                                                                                                                                    |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The network drops during a prompt                           | The request row and its idempotency key are saved first; the page keeps showing "Confirming" and a retry reuses the key, so nothing is charged twice |
+| The gateway is slow, or answers late                        | The page polls with back-off and honours `Retry-After`; a timed-out prompt is watched a little longer; nothing is recorded until `succeeded`         |
+| The callback never arrives                                  | After the deadline the gift is `timed_out` and recorded as nothing; the message says "do not give twice"                                             |
+| The callback arrives twice                                  | Recording is idempotent by gateway payment id and M-Pesa receipt: one gift, one receipt                                                              |
+| It arrives late, or M-Pesa does not confirm the success     | `needs_review`: never applied on its own; it goes to the exceptions queue with plain next steps                                                      |
+| It arrives after the month was closed                       | Booked in the open month, flagged late; the closed month's figures do not change                                                                     |
+| The browser reloads mid-payment                             | The gift id is kept for the tab; the page resumes the same request                                                                                   |
+| Two counters disagree                                       | The difference is a review note; both count again (up to five rounds); nothing posts until two agree and both sign                                   |
+| One person tries to be both counters                        | Refused by code and by trigger                                                                                                                       |
+| A restricted fund is asked to pay off-purpose, or overspent | Refused, with the reason and what to do next; the database refuses it too                                                                            |
+| A wrong member number on a paybill line                     | Never applied; queued with a suggestion for a person to confirm                                                                                      |
+| The same paybill file is imported twice                     | Each line is identified by its M-Pesa receipt: recorded once                                                                                         |
+| Two people act on the same thing at once                    | One transaction per action; one winner; tests race the pairs                                                                                         |
+| Storage is full or blocked                                  | The demo says so and runs in memory; the page tells the visitor it will not be saved                                                                 |
+| The clock is wrong                                          | Business time is injected; the month and the check use Nairobi time; tests never read the real date                                                  |
 
 ## Limits and non-goals
 

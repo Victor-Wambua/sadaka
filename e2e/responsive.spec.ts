@@ -29,6 +29,8 @@ test('no horizontal scroll and no clipped controls at any width, in light and da
       await page.emulateMedia({ colorScheme: scheme });
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
+        // A table switches between its table and card forms from a resize observer, a frame after the resize.
+        await page.waitForTimeout(150);
         await page.goto(`/#${path}`);
         await expect(
           page.getByRole('heading', { level: 1, name: new RegExp(heading) }),
