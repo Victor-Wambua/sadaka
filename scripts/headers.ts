@@ -6,7 +6,9 @@ import { DEFAULT_CONFIG } from '../server/config.ts';
 import { openNodeDb } from '../server/db/nodeSqlite.ts';
 
 const app = createApp({ db: openNodeDb(), config: { ...DEFAULT_CONFIG, phoneHashKey: 'x' } });
-const res = await app.request('http://sadaka.test/api/health', { headers: { host: 'sadaka.test' } });
+const res = await app.request('http://sadaka.test/api/health', {
+  headers: { host: 'sadaka.test' },
+});
 console.log(`HTTP ${res.status} GET /api/health (server code, as a deployment would send it)`);
 for (const [k, v] of [...res.headers.entries()].sort()) console.log(`${k}: ${v}`);
 const login = await app.request('http://sadaka.test/api/auth/login', {

@@ -28,15 +28,41 @@ const NAV: Record<Role, NavItem[]> = {
     { href: '/counts', label: S.nav.counts, primary: true, match: is('/counts', '/count') },
     { href: '/paybill', label: S.nav.paybill, primary: true, match: is('/paybill') },
     { href: '/funds', label: S.nav.funds, primary: true, match: is('/funds', '/fund') },
-    { href: '/more', label: S.nav.more, primary: true, match: is('/more', '/members', '/member', '/approvals', '/reports', '/months', '/records', '/setup') },
+    {
+      href: '/more',
+      label: S.nav.more,
+      primary: true,
+      match: is(
+        '/more',
+        '/members',
+        '/member',
+        '/approvals',
+        '/reports',
+        '/months',
+        '/records',
+        '/setup',
+      ),
+    },
   ],
-  counter: [{ href: '/counts', label: S.nav.counts, primary: true, match: (p) => is('/counts', '/count')(p) || p === '/staff' }],
+  counter: [
+    {
+      href: '/counts',
+      label: S.nav.counts,
+      primary: true,
+      match: (p) => is('/counts', '/count')(p) || p === '/staff',
+    },
+  ],
   committee: [
     { href: '/staff', label: S.nav.overview, primary: true, match: (p) => p === '/staff' },
     { href: '/approvals', label: S.nav.approvals, primary: true, match: is('/approvals') },
     { href: '/funds', label: S.nav.funds, primary: true, match: is('/funds', '/fund') },
     { href: '/reports', label: S.nav.reports, primary: true, match: is('/reports') },
-    { href: '/more', label: S.nav.more, primary: true, match: is('/more', '/months', '/counts', '/count') },
+    {
+      href: '/more',
+      label: S.nav.more,
+      primary: true,
+      match: is('/more', '/months', '/counts', '/count'),
+    },
   ],
   pastor: [
     { href: '/staff', label: S.nav.overview, primary: true, match: (p) => p === '/staff' },
@@ -48,12 +74,22 @@ const NAV: Record<Role, NavItem[]> = {
     { href: '/funds', label: S.nav.ledger, primary: true, match: is('/funds', '/fund') },
     { href: '/records', label: S.nav.records, primary: true, match: is('/records') },
     { href: '/reports', label: S.nav.reports, primary: true, match: is('/reports') },
-    { href: '/more', label: S.nav.more, primary: true, match: is('/more', '/counts', '/count', '/months') },
+    {
+      href: '/more',
+      label: S.nav.more,
+      primary: true,
+      match: is('/more', '/counts', '/count', '/months'),
+    },
   ],
 };
 
 const PUBLIC_NAV: NavItem[] = [
-  { href: '/', label: S.nav.give, primary: true, match: (p) => p === '/' || p.startsWith('/receipt') },
+  {
+    href: '/',
+    label: S.nav.give,
+    primary: true,
+    match: (p) => p === '/' || p.startsWith('/receipt'),
+  },
   { href: '/statement', label: S.nav.statement, primary: true, match: is('/statement') },
   { href: '/signin', label: S.nav.staff, primary: true, match: is('/signin') },
 ];
@@ -87,7 +123,14 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
       { class: 'cluster' },
       button(S.demo.reset, {
         small: true,
-        onclick: () => confirmDialog(S.demo.resetConfirmTitle, [h('p', null, S.demo.resetConfirmBody)], S.demo.reset, () => demo.reset(), true),
+        onclick: () =>
+          confirmDialog(
+            S.demo.resetConfirmTitle,
+            [h('p', null, S.demo.resetConfirmBody)],
+            S.demo.reset,
+            () => demo.reset(),
+            true,
+          ),
       }),
       h('a', { href: 'https://github.com/Victor-Wambua/sadaka' }, S.footer.source),
     ),
@@ -110,14 +153,34 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
   const demoBar = h(
     'aside',
     { class: 'demo-bar no-print', 'aria-label': 'About this demo' },
-    h('div', { class: 'demo-line' }, h('p', null, h('strong', null, 'Demo'), ' · ', S.demo.short), detailsToggle),
+    h(
+      'div',
+      { class: 'demo-line' },
+      h('p', null, h('strong', null, 'Demo'), ' · ', S.demo.short),
+      detailsToggle,
+    ),
     details,
   );
 
-  const top = h('header', { class: 'top' }, h('a', { class: 'wordmark', href: '#/' }, 'Sad', h('span', null, 'aka')), who);
-  const foot = h('footer', { class: 'foot' }, h('p', null, S.footer.line), h('p', null, S.footer.privacy), h('p', { class: 'no-print' }, h('span', { id: 'persist-note' }, '')));
+  const top = h(
+    'header',
+    { class: 'top' },
+    h('a', { class: 'wordmark', href: '#/' }, 'Sad', h('span', null, 'aka')),
+    who,
+  );
+  const foot = h(
+    'footer',
+    { class: 'foot' },
+    h('p', null, S.footer.line),
+    h('p', null, S.footer.privacy),
+    h('p', { class: 'no-print' }, h('span', { id: 'persist-note' }, '')),
+  );
   root.append(
-    h('a', { class: 'skip', href: '#main', onclick: (e: Event) => (e.preventDefault(), outlet.focus()) }, 'Skip to content'),
+    h(
+      'a',
+      { class: 'skip', href: '#main', onclick: (e: Event) => (e.preventDefault(), outlet.focus()) },
+      'Skip to content',
+    ),
     demoBar,
     top,
     frame,
@@ -136,7 +199,10 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
     new ResizeObserver(() =>
       requestAnimationFrame(() => {
         const fixed = getComputedStyle(nav).position === 'fixed';
-        document.documentElement.style.setProperty('--nav-h', fixed ? `${nav.offsetHeight}px` : '0px');
+        document.documentElement.style.setProperty(
+          '--nav-h',
+          fixed ? `${nav.offsetHeight}px` : '0px',
+        );
       }),
     ).observe(nav);
   }

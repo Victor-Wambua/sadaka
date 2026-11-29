@@ -57,7 +57,10 @@ async function main(): Promise<void> {
 
   const wrap =
     (fn: (q: URLSearchParams, p: Record<string, string>) => Promise<RenderResult> | RenderResult) =>
-    async (c: { query: URLSearchParams; params: Record<string, string> }): Promise<RenderResult | null> => {
+    async (c: {
+      query: URLSearchParams;
+      params: Record<string, string>;
+    }): Promise<RenderResult | null> => {
       try {
         return await fn(c.query, c.params);
       } catch (e) {
@@ -65,16 +68,37 @@ async function main(): Promise<void> {
         if (e instanceof ApiError && e.status === 401) return null;
         return {
           title: 'Problem',
-          node: h('div', { class: 'stack' }, h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.loadFailed), notice('bad', null, e instanceof Error ? e.message : S.errors.loadFailedHint), h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, S.common.retry)),
+          node: h(
+            'div',
+            { class: 'stack' },
+            h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.loadFailed),
+            notice('bad', null, e instanceof Error ? e.message : S.errors.loadFailedHint),
+            h(
+              'button',
+              { class: 'btn', type: 'button', onclick: () => location.reload() },
+              S.common.retry,
+            ),
+          ),
         };
       }
     };
   const denied = (): RenderResult => ({
     title: 'Not allowed',
-    node: h('div', { class: 'stack' }, h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.forbidden), h('a', { href: '#/staff' }, 'Go to the start')),
+    node: h(
+      'div',
+      { class: 'stack' },
+      h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.forbidden),
+      h('a', { href: '#/staff' }, 'Go to the start'),
+    ),
   });
   /** A staff screen: checked here for the screen, and again by the server for every request it makes. */
-  const needs = (p: Permission, fn: (q: URLSearchParams, params: Record<string, string>) => Promise<RenderResult> | RenderResult) =>
+  const needs = (
+    p: Permission,
+    fn: (
+      q: URLSearchParams,
+      params: Record<string, string>,
+    ) => Promise<RenderResult> | RenderResult,
+  ) =>
     wrap(async (q, params) => {
       const me = current();
       if (!me) {
@@ -84,9 +108,18 @@ async function main(): Promise<void> {
       return can(me.user.role, p) ? await fn(q, params) : denied();
     });
 
-  route('/', wrap(() => givePage()));
-  route('/receipt/:id', wrap((_q, p) => receiptPage(p.id as string)));
-  route('/statement', wrap(() => statementPage()));
+  route(
+    '/',
+    wrap(() => givePage()),
+  );
+  route(
+    '/receipt/:id',
+    wrap((_q, p) => receiptPage(p.id as string)),
+  );
+  route(
+    '/statement',
+    wrap(() => statementPage()),
+  );
   route(
     '/signin',
     wrap(() => {
@@ -98,11 +131,16 @@ async function main(): Promise<void> {
       endedBecause = null;
       return {
         title: S.signin.title,
-        node: signInPage(demo, async () => {
-          await restore();
-          shell.refresh();
-          location.hash = current()?.user.role === 'counter' ? '#/counts' : '#/staff';
-        }, reason, Promise.resolve()),
+        node: signInPage(
+          demo,
+          async () => {
+            await restore();
+            shell.refresh();
+            location.hash = current()?.user.role === 'counter' ? '#/counts' : '#/staff';
+          },
+          reason,
+          Promise.resolve(),
+        ),
       };
     }),
   );
@@ -116,24 +154,68 @@ async function main(): Promise<void> {
       return overviewPage();
     }),
   );
-  route('/counts', needs('count.view', () => countsPage()));
-  route('/count/:id', needs('count.view', (_q, p) => countPage(Number(p.id))));
-  route('/paybill', needs('exception.view', () => paybillPage()));
-  route('/funds', needs('fund.view', () => fundsPage()));
-  route('/fund/:id', needs('fund.view', (q, p) => fundPage(Number(p.id), q)));
-  route('/approvals', needs('expense.view', () => approvalsPage()));
-  route('/members', needs('member.list', () => membersPage()));
-  route('/member/:id', needs('member.list', (_q, p) => memberPage(Number(p.id))));
-  route('/reports', needs('report.view', (q) => reportsPage(q)));
-  route('/months', needs('period.view', () => monthsPage()));
-  route('/records', needs('audit.view', (q) => recordsPage(q)));
-  route('/setup', needs('setup.manage', () => setupPage()));
-  route('/more', needs('overview.view', () => morePage()));
+  route(
+    '/counts',
+    needs('count.view', () => countsPage()),
+  );
+  route(
+    '/count/:id',
+    needs('count.view', (_q, p) => countPage(Number(p.id))),
+  );
+  route(
+    '/paybill',
+    needs('exception.view', () => paybillPage()),
+  );
+  route(
+    '/funds',
+    needs('fund.view', () => fundsPage()),
+  );
+  route(
+    '/fund/:id',
+    needs('fund.view', (q, p) => fundPage(Number(p.id), q)),
+  );
+  route(
+    '/approvals',
+    needs('expense.view', () => approvalsPage()),
+  );
+  route(
+    '/members',
+    needs('member.list', () => membersPage()),
+  );
+  route(
+    '/member/:id',
+    needs('member.list', (_q, p) => memberPage(Number(p.id))),
+  );
+  route(
+    '/reports',
+    needs('report.view', (q) => reportsPage(q)),
+  );
+  route(
+    '/months',
+    needs('period.view', () => monthsPage()),
+  );
+  route(
+    '/records',
+    needs('audit.view', (q) => recordsPage(q)),
+  );
+  route(
+    '/setup',
+    needs('setup.manage', () => setupPage()),
+  );
+  route(
+    '/more',
+    needs('overview.view', () => morePage()),
+  );
 
   start(shell.outlet, {
     notFound: () => ({
       title: 'Not found',
-      node: h('div', { class: 'stack' }, h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.notFound), h('a', { href: '#/' }, 'Go to the giving page')),
+      node: h(
+        'div',
+        { class: 'stack' },
+        h('h1', { id: 'page-title', tabindex: '-1' }, S.errors.notFound),
+        h('a', { href: '#/' }, 'Go to the giving page'),
+      ),
     }),
     after: (path) => {
       shell.refresh();
@@ -149,7 +231,9 @@ async function main(): Promise<void> {
     const register = () =>
       navigator.serviceWorker
         .register(`${import.meta.env.BASE_URL}sw.js`)
-        .then((registration) => watchForUpdate(navigator.serviceWorker, registration, () => showUpdateBanner(document)))
+        .then((registration) =>
+          watchForUpdate(navigator.serviceWorker, registration, () => showUpdateBanner(document)),
+        )
         .catch(() => undefined);
     if (document.readyState === 'complete') void register();
     else window.addEventListener('load', () => void register());
@@ -159,6 +243,8 @@ async function main(): Promise<void> {
 main().catch((err: unknown) => {
   console.error(err);
   const message = `The demo could not start in this browser (${err instanceof Error ? err.message : 'unknown error'}). It needs a recent browser with WebAssembly. Try a private window if storage is blocked.`;
-  mount.replaceChildren(h('div', { class: 'boot', role: 'alert' }, h('h1', null, S.app), h('p', null, message)));
+  mount.replaceChildren(
+    h('div', { class: 'boot', role: 'alert' }, h('h1', null, S.app), h('p', null, message)),
+  );
   boot?.remove();
 });

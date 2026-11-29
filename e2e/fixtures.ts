@@ -37,7 +37,9 @@ export async function freshDemo(page: Page): Promise<void> {
   await page.clock.resume();
   await page.goto('/');
   // Let the first load finish, so clearing storage and loading again never aborts a download in flight.
-  await page.waitForFunction(() => document.documentElement.dataset.demoReady === 'true', null, { timeout: 60_000 });
+  await page.waitForFunction(() => document.documentElement.dataset.demoReady === 'true', null, {
+    timeout: 60_000,
+  });
   await page.evaluate(async () => {
     localStorage.clear();
     sessionStorage.clear();
@@ -47,7 +49,9 @@ export async function freshDemo(page: Page): Promise<void> {
     });
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: /Give/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1, name: /Give/ })).toBeVisible({
+    timeout: 60_000,
+  });
 }
 
 export async function signInAs(page: Page, username: string): Promise<void> {
@@ -66,10 +70,15 @@ export async function signOut(page: Page): Promise<void> {
 
 /** Open a staff screen from its nav link or the More list. */
 export async function openScreen(page: Page, name: string): Promise<void> {
-  const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true });
+  const link = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name, exact: true });
   if (await link.count()) await link.first().click();
   else {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'More', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'More', exact: true })
+      .click();
     await page.getByRole('main').getByRole('link', { name, exact: true }).click();
   }
   await expect(page.locator('#page-title')).toBeVisible();

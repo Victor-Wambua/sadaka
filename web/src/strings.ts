@@ -104,7 +104,8 @@ export const S = {
     date: 'Use a date like 2026-11-28.',
     month: 'Use a month like 2026-11.',
     tick: 'Tick this box to go on.',
-    fixCount: (n: number) => (n === 1 ? 'Fix 1 thing and try again.' : `Fix ${n} things and try again.`),
+    fixCount: (n: number) =>
+      n === 1 ? 'Fix 1 thing and try again.' : `Fix ${n} things and try again.`,
     notSaved: 'That did not save',
     loadFailed: 'This page could not load',
     loadFailedHint: 'Check your connection and try again. Nothing was changed.',
@@ -112,7 +113,8 @@ export const S = {
     forbidden: 'Your role cannot open this page',
     phone: 'Enter a Safaricom number like 0712 345 678.',
     memberNo: 'A member number looks like M-0042-2.',
-    memberNoCheck: 'That member number has a typing mistake: its last digit does not fit. Check it.',
+    memberNoCheck:
+      'That member number has a typing mistake: its last digit does not fit. Check it.',
   },
   give: {
     title: 'Give',
@@ -126,7 +128,8 @@ export const S = {
     amount: 'Amount',
     amountN: (n: number) => `Amount for fund ${n}`,
     restricted: 'restricted',
-    restrictedNote: (name: string) => `${name} is restricted: it is used only for its stated purpose.`,
+    restrictedNote: (name: string) =>
+      `${name} is restricted: it is used only for its stated purpose.`,
     add: 'Add another fund',
     remove: (n: number) => `Remove fund ${n}`,
     total: (kes: string) => `Total ${kes}`,
@@ -134,22 +137,27 @@ export const S = {
     memberHint:
       'Optional. From your giving slip, like M-0042-2. Leave it empty to give without one. The last digit is a check: a typing mistake is caught here.',
     recordToMe: 'Record this gift to the member who owns this phone number',
-    recordToMeHint: 'Use this if you do not have your member number. Nothing is revealed until you approve the prompt.',
+    recordToMeHint:
+      'Use this if you do not have your member number. Nothing is revealed until you approve the prompt.',
     phone: 'M-Pesa number',
-    phoneHint: 'The number the prompt is sent to, like 0712 345 678. It is used for this gift only.',
+    phoneHint:
+      'The number the prompt is sent to, like 0712 345 678. It is used for this gift only.',
     how: 'How to send the prompt',
     more: 'More ways to try this demo',
     simulator: 'In-browser simulator',
     simulatorHint: 'Runs entirely in this page. No request leaves your browser. The default.',
     gateway: 'Mock M-Pesa gateway',
-    gatewayHint: 'A request to the owner’s mock gateway, in mock mode: no real prompt and no real money. Up to KES 1,000 a gift.',
+    gatewayHint:
+      'A request to the owner’s mock gateway, in mock mode: no real prompt and no real money. Up to KES 1,000 a gift.',
     sandbox: 'Safaricom sandbox',
-    sandboxHint: 'A real prompt to a real phone. A flat KES 1 test, kept out of every fund and statement.',
+    sandboxHint:
+      'A real prompt to a real phone. A flat KES 1 test, kept out of every fund and statement.',
     sandboxWarn: 'Before you use the sandbox',
     sandboxWarnBody: 'This sends a real prompt to a real phone. Use only your own number.',
     sandboxAck:
       'This sends a real prompt to the number I enter. I will use only my own number. Whether approving it debits a real wallet has not been checked.',
-    sandboxCharge: (kes: string) => `This will charge a flat ${kes} test, whatever the amounts above.`,
+    sandboxCharge: (kes: string) =>
+      `This will charge a flat ${kes} test, whatever the amounts above.`,
     outcome: 'Pretend the giver…',
     outcomeHint: 'Demo only: choose how the simulated M-Pesa answers.',
     send: 'Send the M-Pesa prompt',
@@ -164,12 +172,14 @@ export const S = {
     giveAgain: 'Give again',
     receipt: 'Open the receipt',
     paidLine: (kes: string, receipt: string) => `${kes} recorded. Receipt ${receipt}.`,
-    testLine: (receipt: string) => `The KES 1 test succeeded. Test receipt ${receipt}. It is kept out of every fund and statement.`,
+    testLine: (receipt: string) =>
+      `The KES 1 test succeeded. Test receipt ${receipt}. It is kept out of every fund and statement.`,
     offline: 'You are offline. Connect to the internet to send a prompt.',
     resumed: 'A gift was already in progress. Here it is.',
     reminder: 'Draft a reminder for next Sunday',
     reminderTitle: 'Reminder draft',
-    reminderNote: 'A draft only. Nothing is sent: this demo has no SMS connection, and a reminder would never name an amount or a person who has not given.',
+    reminderNote:
+      'A draft only. Nothing is sent: this demo has no SMS connection, and a reminder would never name an amount or a person who has not given.',
     reminderText: (church: string, date: string) =>
       `${church}: our next service is on ${date}. If you would like to give, the prompt is on our giving page. Thank you.`,
     copy: 'Copy the text',
@@ -184,7 +194,8 @@ export const S = {
       late_success: 'approves, but too late',
       callback_then_query_disagree: 'approves, but M-Pesa does not confirm it',
     } as Record<string, string>,
-    simulated: 'Simulated in this demo: the Daraja side of M-Pesa. Real: the gateway client, the idempotency key, the polling and the rules that decide when a gift counts.',
+    simulated:
+      'Simulated in this demo: the Daraja side of M-Pesa. Real: the gateway client, the idempotency key, the polling and the rules that decide when a gift counts.',
   },
   receipt: {
     title: 'Receipt',
@@ -195,7 +206,8 @@ export const S = {
     funds: 'Funds',
     total: 'Total',
     testStamp: 'Sandbox test: not a gift. It is kept out of every fund and statement.',
-    recordedLate: 'This gift was started in a month that had already been closed, so it was recorded in the current month.',
+    recordedLate:
+      'This gift was started in a month that had already been closed, so it was recorded in the current month.',
     print: 'Print the receipt',
     note: 'This receipt records a gift to the church. It is not a tax receipt.',
   },
@@ -220,7 +232,11 @@ export const S = {
     total: 'Total for the year',
     none: 'No gifts are recorded for this year.',
     views: (n: number) =>
-      n === 0 ? 'No officer has opened your giving this year.' : n === 1 ? 'An officer opened your giving once this year. Each view is logged and the auditor can read the log.' : `An officer opened your giving ${n} times this year. Each view is logged and the auditor can read the log.`,
+      n === 0
+        ? 'No officer has opened your giving this year.'
+        : n === 1
+          ? 'An officer opened your giving once this year. Each view is logged and the auditor can read the log.'
+          : `An officer opened your giving ${n} times this year. Each view is logged and the auditor can read the log.`,
     generated: (date: string) => `Prepared on ${date}`,
     download: 'Download my data (JSON)',
     another: 'Ask for another',
@@ -242,11 +258,16 @@ export const S = {
     restricted: 'Restricted',
     unrestricted: 'Unrestricted',
     what: {
-      pastor: 'You see totals and balances, never an individual’s giving. That is deliberate: a pastor who can see who gave and who did not is under pressure to treat people differently, and so is everyone who gives. A church can change this on purpose; see docs/DECISIONS.md.',
-      committee: 'You approve spending and moves between funds. You see totals, never an individual’s giving.',
-      auditor: 'You read the ledger with giver identifiers masked, the audit log, the access log, and a check of the books against their own rules.',
-      treasurer: 'You are the only person who can see an individual’s giving. Each time you open one, it is logged, and the auditor can read the log.',
-      counter: 'You enter the count on your own, and the other counter does the same. You do not see their figures until both are in.',
+      pastor:
+        'You see totals and balances, never an individual’s giving. That is deliberate: a pastor who can see who gave and who did not is under pressure to treat people differently, and so is everyone who gives. A church can change this on purpose; see docs/DECISIONS.md.',
+      committee:
+        'You approve spending and moves between funds. You see totals, never an individual’s giving.',
+      auditor:
+        'You read the ledger with giver identifiers masked, the audit log, the access log, and a check of the books against their own rules.',
+      treasurer:
+        'You are the only person who can see an individual’s giving. Each time you open one, it is logged, and the auditor can read the log.',
+      counter:
+        'You enter the count on your own, and the other counter does the same. You do not see their figures until both are in.',
     } as Record<string, string>,
   },
   counts: {
@@ -274,7 +295,8 @@ export const S = {
     detail: (name: string, date: string) => `${name}, ${date}`,
     round: (n: number) => `Round ${n}`,
     yourCount: 'Your count',
-    yourCountLead: 'Count the loose offering for each fund, then each envelope on its own. Enter what you counted, not what you expect. You will not see the other counter’s figures until both are in.',
+    yourCountLead:
+      'Count the loose offering for each fund, then each envelope on its own. Enter what you counted, not what you expect. You will not see the other counter’s figures until both are in.',
     loose: 'Loose offering',
     looseHint: 'Leave a fund empty if it had nothing.',
     envelopes: 'Envelopes',
@@ -286,7 +308,8 @@ export const S = {
     note: 'Note (optional)',
     submit: 'Submit my count',
     sign: 'Sign this count',
-    signLead: 'By signing you confirm this is the count you made and that it agrees with the other counter’s.',
+    signLead:
+      'By signing you confirm this is the count you made and that it agrees with the other counter’s.',
     signed: (names: string) => `Signed by ${names}.`,
     submitted: 'Your count is in.',
     differences: 'Where the counts differ',
@@ -304,17 +327,20 @@ export const S = {
     envelopeRow: (n: number) => `Envelope ${n}`,
     removeRow: (n: number) => `Remove envelope ${n}`,
     totalLine: (kes: string) => `Your total ${kes}`,
-    entryTitle: (name: string, round: number, mine: boolean) => `${mine ? 'You' : name}, round ${round}`,
+    entryTitle: (name: string, round: number, mine: boolean) =>
+      `${mine ? 'You' : name}, round ${round}`,
     tryRecount: 'Counts do not agree. Count again, each on your own.',
   },
   paybill: {
     title: 'Paybill',
     lead: 'Load the paybill statement. Each line is matched to a fund, and to a member when the account field has a member number. A guess is only ever a suggestion for you to confirm.',
     paste: 'Statement (CSV)',
-    pasteHint: 'Paste the CSV or choose a file. Needs these columns: receipt number, completion time, paid in, account.',
+    pasteHint:
+      'Paste the CSV or choose a file. Needs these columns: receipt number, completion time, paid in, account.',
     file: 'Or choose a file',
     sample: 'Load the sample statement',
-    sampleNote: 'The sample is invented and dated this week. It has exact lines, a typo in a fund code, a wrong member number, and a repeat of a line already recorded.',
+    sampleNote:
+      'The sample is invented and dated this week. It has exact lines, a typo in a fund code, a wrong member number, and a repeat of a line already recorded.',
     import: 'Import the statement',
     importing: 'Importing…',
     result: (applied: number, exceptions: number, duplicates: number) =>
@@ -322,7 +348,8 @@ export const S = {
     problems: 'Lines that could not be read',
     problemLine: (line: number, msg: string) => `Line ${line}: ${msg}`,
     exceptions: 'Exceptions: money to place',
-    exceptionsLead: 'Money that arrived and could not be placed on its own. It is not in any fund until you place it.',
+    exceptionsLead:
+      'Money that arrived and could not be placed on its own. It is not in any fund until you place it.',
     noExceptions: 'No exceptions.',
     noExceptionsHint: 'Every line was placed, or you have placed them all.',
     colReceipt: 'M-Pesa receipt',
@@ -341,15 +368,25 @@ export const S = {
     placeMemberHint: 'Only if you know whose it is. A typing mistake is caught.',
     note: 'What you did and why',
     noteHint: 'Kept in the audit log. For example: “Typo for Building fund; the payer confirmed.”',
-    dismissLead: 'A payment set aside is not recorded in any fund. Use this for money sent to the wrong paybill or already refunded outside the app.',
+    dismissLead:
+      'A payment set aside is not recorded in any fund. Use this for money sent to the wrong paybill or already refunded outside the app.',
     suggested: (reason: string) => reason,
     none: '—',
     history: 'Earlier imports',
-    historyCols: { file: 'File', when: 'When', lines: 'Lines', placed: 'Placed', checks: 'To check', dups: 'Repeats' },
-    unplaced: (n: number, kes: string) => `${n} payment${n === 1 ? '' : 's'} (${kes}) not placed yet.`,
+    historyCols: {
+      file: 'File',
+      when: 'When',
+      lines: 'Lines',
+      placed: 'Placed',
+      checks: 'To check',
+      dups: 'Repeats',
+    },
+    unplaced: (n: number, kes: string) =>
+      `${n} payment${n === 1 ? '' : 's'} (${kes}) not placed yet.`,
     gatewayReview: 'Gift by prompt that needs a look',
     gatewayApply: 'The money is there: record it',
-    gatewayLead: 'The gateway flagged this gift. Check the M-Pesa statement for the amount from that phone before you record it.',
+    gatewayLead:
+      'The gateway flagged this gift. Check the M-Pesa statement for the amount from that phone before you record it.',
   },
   funds: {
     title: 'Funds',
@@ -372,14 +409,18 @@ export const S = {
     colReceipt: 'Receipt',
     opening: 'Opening balance',
     closing: 'Closing balance',
-    viewRows: 'Every entry, with the giver’s member number. Opening this ledger is not logged; opening a member’s giving is.',
+    viewRows:
+      'Every entry, with the giver’s member number. Opening this ledger is not logged; opening a member’s giving is.',
     viewMasked: 'Every entry. Givers appear only as masked identifiers.',
-    viewAggregate: 'Spending and transfers one by one. Gifts appear only as a total for each month and method, and a count under three is hidden, so no single gift or giver can be picked out.',
+    viewAggregate:
+      'Spending and transfers one by one. Gifts appear only as a total for each month and method, and a count under three is hidden, so no single gift or giver can be picked out.',
     noRows: 'Nothing in this fund yet.',
-    gifts: (n: number | null | undefined) => (n === null ? 'fewer than 3 gifts' : n === undefined ? '' : `${n} gifts`),
+    gifts: (n: number | null | undefined) =>
+      n === null ? 'fewer than 3 gifts' : n === undefined ? '' : `${n} gifts`,
     anon: 'Anonymous',
     expenseTitle: 'Propose an expense',
-    expenseLead: 'It becomes a payment only after a different person approves it. The rules check it now and again at approval.',
+    expenseLead:
+      'It becomes a payment only after a different person approves it. The rules check it now and again at approval.',
     expFund: 'Fund',
     expCategory: 'Purpose',
     expAmount: 'Amount',
@@ -393,7 +434,8 @@ export const S = {
     expOk: 'The rules allow this. It still needs a different person to approve it.',
     expSaved: 'Proposed. A different person approves it from Approvals.',
     transferTitle: 'Propose a transfer between funds',
-    transferLead: 'Moving money between funds needs the finance committee’s approval and a reason. A transfer out of a restricted fund is a release of restriction, and is labelled as one in the books and the report.',
+    transferLead:
+      'Moving money between funds needs the finance committee’s approval and a reason. A transfer out of a restricted fund is a release of restriction, and is labelled as one in the books and the report.',
     trFrom: 'From fund',
     trTo: 'To fund',
     trAmount: 'Amount',
@@ -410,7 +452,11 @@ export const S = {
     transfers: 'Transfers between funds',
     none: 'Nothing proposed yet.',
     waiting: 'Waiting for a decision',
-    status: { proposed: 'Waiting for a decision', approved: 'Approved', rejected: 'Rejected' } as Record<string, string>,
+    status: {
+      proposed: 'Waiting for a decision',
+      approved: 'Approved',
+      rejected: 'Rejected',
+    } as Record<string, string>,
     colWhat: 'What',
     colFund: 'Fund',
     colAmount: 'Amount (KES)',
@@ -441,17 +487,20 @@ export const S = {
     open: 'Open',
     add: 'Add a member',
     consent: 'Show the member the consent note and tick the box before adding them.',
-    consentNote: 'We keep your first name, a member number and, if you wish, your phone number. Your giving is visible only to the treasurer, and every time it is opened, that is logged. You can ask to be erased at any time. Your gifts then stay in the books as records with no person attached.',
+    consentNote:
+      'We keep your first name, a member number and, if you wish, your phone number. Your giving is visible only to the treasurer, and every time it is opened, that is logged. You can ask to be erased at any time. Your gifts then stay in the books as records with no person attached.',
     firstName: 'First name',
     firstNameHint: 'First name only. No surname, household or family details.',
     phone: 'Phone number (optional)',
-    phoneHint: 'Needed for the member to ask for their own statement. Stored as a masked copy and a keyed hash.',
+    phoneHint:
+      'Needed for the member to ask for their own statement. Stored as a masked copy and a keyed hash.',
     consentBox: 'The member has read the consent note and agrees',
     submit: 'Add the member',
     added: (no: string) => `Added. Their member number is ${no}.`,
     detailTitle: (no: string) => `Member ${no}`,
     giving: 'Giving',
-    givingLead: 'Opening a member’s giving is logged: who, which member, why and when. The auditor can read the log, and the member sees how many times it was opened.',
+    givingLead:
+      'Opening a member’s giving is logged: who, which member, why and when. The auditor can read the log, and the member sees how many times it was opened.',
     reason: 'Why are you opening this?',
     year: 'Year',
     openGiving: 'Open giving',
@@ -459,7 +508,8 @@ export const S = {
     issueLead: 'Issuing is logged as well.',
     erase: 'Erase this member',
     eraseTitle: 'Erase this member?',
-    eraseBody: 'The name and phone are removed and the number is retired. Their gifts stay in the books as records with no person attached. No further statement can be issued. This cannot be undone.',
+    eraseBody:
+      'The name and phone are removed and the number is retired. Their gifts stay in the books as records with no person attached. No further statement can be issued. This cannot be undone.',
     eraseReason: 'Why (for the audit log)',
     erased: 'This member has been anonymised.',
   },
@@ -484,7 +534,8 @@ export const S = {
     colGivers: 'Givers',
     byMethod: 'How it was given',
     bands: 'Gift sizes',
-    bandsLead: 'How many gifts fell in each band. A loose cash offering is not one person’s gift and is not counted.',
+    bandsLead:
+      'How many gifts fell in each band. A loose cash offering is not one person’s gift and is not counted.',
     spending: 'Spending by purpose',
     releases: 'Releases of restriction',
     releasesNone: 'None this month.',
@@ -500,7 +551,8 @@ export const S = {
     colAction: 'Action',
     close: 'Close this month',
     closeTitle: (m: string) => `Close ${m}?`,
-    closeBody: 'No entry can be added to it afterwards. Only the finance committee can reopen it, with a reason, and only the latest closed month.',
+    closeBody:
+      'No entry can be added to it afterwards. Only the finance committee can reopen it, with a reason, and only the latest closed month.',
     reopen: 'Reopen',
     reopenTitle: (m: string) => `Reopen ${m}?`,
     reopenReason: 'Reason',
@@ -521,8 +573,10 @@ export const S = {
     title: 'Records',
     lead: 'What was done, who looked, and whether the books still check out.',
     tabs: { audit: 'Audit log', access: 'Who viewed giving', books: 'Books check' },
-    auditLead: 'Every change to money, counts and records, newest first. It holds ids and amounts, never names or phone numbers.',
-    accessLead: 'Every time an officer opened a named member’s giving or issued a statement. Newest first.',
+    auditLead:
+      'Every change to money, counts and records, newest first. It holds ids and amounts, never names or phone numbers.',
+    accessLead:
+      'Every time an officer opened a named member’s giving or issued a statement. Newest first.',
     accessMasked: 'Member numbers are masked for you.',
     colWhen: 'When',
     colWho: 'Who',
@@ -533,7 +587,8 @@ export const S = {
     colReason: 'Reason',
     colYear: 'Year',
     colDetail: 'Detail',
-    booksLead: 'The books checked against their own rules, from the rows, without trusting the code that wrote them.',
+    booksLead:
+      'The books checked against their own rules, from the rows, without trusting the code that wrote them.',
     booksOk: 'All checks pass.',
     booksBad: 'A check failed. Do not close a month until it is understood.',
     pass: 'Pass',
@@ -547,7 +602,8 @@ export const S = {
     name: 'Name',
     place: 'Place',
     retention: 'Keep gift records for (years)',
-    retentionHint: 'An assumption for the demo: seven years. A real church sets this with its advisers.',
+    retentionHint:
+      'An assumption for the demo: seven years. A real church sets this with its advisers.',
     save: 'Save',
     saved: 'Saved.',
     funds: 'Funds',
@@ -557,7 +613,8 @@ export const S = {
     fundName: 'Name',
     fundDesc: 'Description',
     restricted: 'This fund is restricted',
-    restrictedHint: 'A restricted fund can pay only for the purposes you tick, and the restriction cannot be loosened once it holds money.',
+    restrictedHint:
+      'A restricted fund can pay only for the purposes you tick, and the restriction cannot be loosened once it holds money.',
     purposes: 'It may pay for',
     addFundSubmit: 'Add the fund',
     fundAdded: 'Fund added.',

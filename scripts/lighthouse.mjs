@@ -47,7 +47,7 @@ const failed = Object.values(lhr.audits)
   .map((a) => `${a.id}: ${a.score}`);
 const out = {
   measuredAt: new Date().toISOString(),
-  url: `${URL_BASE}/ (the sign-in page, the only page that needs no sign-in)`,
+  url: `${URL_BASE}/ (the giving page, the landing screen that needs no sign-in)`,
   lighthouseVersion: lhr.lighthouseVersion,
   scores,
   audits,

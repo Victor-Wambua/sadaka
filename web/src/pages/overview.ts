@@ -22,7 +22,18 @@ export async function overviewPage() {
   const needs =
     o.attention.length === 0
       ? h('p', { class: 'muted' }, O.nothing)
-      : h('ul', { class: 'attention' }, ...o.attention.map((a) => h('li', null, h('span', null, a.text), h('a', { class: 'btn btn--small', href: `#${a.link}` }, S.counts.open))));
+      : h(
+          'ul',
+          { class: 'attention' },
+          ...o.attention.map((a) =>
+            h(
+              'li',
+              null,
+              h('span', null, a.text),
+              h('a', { class: 'btn btn--small', href: `#${a.link}` }, S.counts.open),
+            ),
+          ),
+        );
   return {
     title: O.title,
     node: h(
@@ -30,7 +41,12 @@ export async function overviewPage() {
       { class: 'stack-l' },
       pageHead(O.title, O.lead(formatDateLong(o.today))),
       glance,
-      h('section', { class: 'stack-s', 'aria-labelledby': 'needs-h' }, sectionTitle(O.needsYou), needs),
+      h(
+        'section',
+        { class: 'stack-s', 'aria-labelledby': 'needs-h' },
+        sectionTitle(O.needsYou),
+        needs,
+      ),
       h(
         'section',
         { class: 'stack-s', 'aria-labelledby': 'funds-h' },
@@ -40,8 +56,19 @@ export async function overviewPage() {
           hideCaption: true,
           compact: true,
           columns: [
-            { label: O.colFund, rowHeader: true, cell: (f: Overview['funds'][number]) => h('a', { href: `#/fund/${f.id}` }, f.name) },
-            { label: O.colKind, cell: (f) => status(f.restricted ? 'warn' : 'info', f.restricted ? O.restricted : O.unrestricted) },
+            {
+              label: O.colFund,
+              rowHeader: true,
+              cell: (f: Overview['funds'][number]) => h('a', { href: `#/fund/${f.id}` }, f.name),
+            },
+            {
+              label: O.colKind,
+              cell: (f) =>
+                status(
+                  f.restricted ? 'warn' : 'info',
+                  f.restricted ? O.restricted : O.unrestricted,
+                ),
+            },
             { label: O.colBalance, num: true, cell: (f) => formatAmount(f.balanceKes) },
           ],
           rows: o.funds,

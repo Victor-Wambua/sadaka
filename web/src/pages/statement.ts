@@ -29,11 +29,33 @@ export function statementPage(): { title: string; node: HTMLElement } {
         },
         enterkeyhint: 'next',
       },
-      { name: 'phone', label: T.phone, kind: 'tel', required: true, autocomplete: 'tel', hint: 'The number you gave the church, like 0712 345 678.', enterkeyhint: 'next' },
-      { name: 'year', label: T.year, kind: 'select', required: true, value: String(year), options: Array.from({ length: 7 }, (_, i) => ({ value: String(year - i), label: String(year - i) })) },
+      {
+        name: 'phone',
+        label: T.phone,
+        kind: 'tel',
+        required: true,
+        autocomplete: 'tel',
+        hint: 'The number you gave the church, like 0712 345 678.',
+        enterkeyhint: 'next',
+      },
+      {
+        name: 'year',
+        label: T.year,
+        kind: 'select',
+        required: true,
+        value: String(year),
+        options: Array.from({ length: 7 }, (_, i) => ({
+          value: String(year - i),
+          label: String(year - i),
+        })),
+      },
     ],
     onSubmit: async (v) => {
-      const st = await api.post<Statement>('/api/public/statement', { memberNo: v.memberNo, phone: v.phone, year: Number(v.year) });
+      const st = await api.post<Statement>('/api/public/statement', {
+        memberNo: v.memberNo,
+        phone: v.phone,
+        year: Number(v.year),
+      });
       form.el.hidden = true;
       replace(
         out,
@@ -42,7 +64,13 @@ export function statementPage(): { title: string; node: HTMLElement } {
           { class: 'cluster no-print' },
           button(T.print, { kind: 'primary', onclick: () => window.print() }),
           button(T.download, { onclick: () => download(st) }),
-          button(T.another, { onclick: () => ((form.el.hidden = false), replace(out), form.field('memberNo').input.focus()) }),
+          button(T.another, {
+            onclick: () => (
+              (form.el.hidden = false),
+              replace(out),
+              form.field('memberNo').input.focus()
+            ),
+          }),
         ),
         statementSheet(st),
         h('p', { class: 'hint no-print' }, T.consent),
@@ -54,7 +82,14 @@ export function statementPage(): { title: string; node: HTMLElement } {
   });
   return {
     title: T.title,
-    node: h('div', { class: 'stack-l' }, pageHead(T.title, T.lead), notice('info', null, T.privacy), form.el, out),
+    node: h(
+      'div',
+      { class: 'stack-l' },
+      pageHead(T.title, T.lead),
+      notice('info', null, T.privacy),
+      form.el,
+      out,
+    ),
   };
 }
 

@@ -97,8 +97,8 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   await observe(page);
   const t0 = Date.now();
   await page.goto(URL_BASE + '/', { waitUntil: 'commit' });
-  await page.getByRole('heading', { name: 'Sign in to the demo' }).waitFor();
-  const signInPainted = Date.now() - t0;
+  await page.getByRole('heading', { level: 1, name: /Give/ }).waitFor({ timeout: 120000 });
+  const landingPainted = Date.now() - t0;
   await page.waitForFunction(
     () => performance.getEntriesByName('sadaka:data-ready').length > 0,
     null,
@@ -113,22 +113,35 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   const transfer = await page.evaluate(() =>
     performance.getEntriesByType('resource').reduce((s, r) => s + (r.encodedBodySize || 0), 0),
   );
+  // the giver's path: split a gift and send it to the simulator
+  const tGive = Date.now();
+  await page.getByLabel('Amount for fund 1').fill('800');
+  await page.getByLabel('M-Pesa number').fill('0712 345 678');
+  await page.getByRole('button', { name: 'Send the M-Pesa prompt' }).click();
+  await page
+    .getByRole('heading', { name: 'Thank you, your gift is recorded' })
+    .waitFor({ timeout: 120000 });
+  const giveToReceipt = Date.now() - tGive;
   const tSign = Date.now();
-  await page.getByLabel('Username').fill('owner');
-  await page.getByLabel('PIN').fill('246810');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.goto(URL_BASE + '/#/signin');
+  await page.getByLabel('Username').fill('treasurer');
+  await page.getByLabel('PIN').fill('135790');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.locator('.glance').first().waitFor({ timeout: 120000 });
   const signInToOverview = Date.now() - tSign;
   // navigate between screens: how long a tap takes to show the next screen
   const nav = [];
   for (const [name, heading] of [
-    ['Plans', 'Plans'],
-    ['New plan', 'New plan'],
-    ['Inbox', 'Inbox'],
-    ['Today', 'Today'],
+    ['Counts', 'Counts'],
+    ['Paybill', 'Paybill'],
+    ['Funds', 'Funds'],
+    ['Overview', 'Overview'],
   ]) {
     const t = Date.now();
-    await page.getByRole('link', { name, exact: true }).first().click();
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name, exact: true })
+      .click();
     await page.getByRole('heading', { name: heading, level: 1 }).waitFor({ timeout: 60000 });
     nav.push(Date.now() - t);
   }
@@ -139,8 +152,9 @@ for (const [name, prof] of Object.entries(PROFILES)) {
     inp: Math.round(window.__m.inp),
   }));
   results[name] = {
-    signInPaintedMs: signInPainted,
+    landingPaintedMs: landingPainted,
     demoReadyMs: demoReady,
+    giveToReceiptMs: giveToReceipt,
     signInToOverviewMs: signInToOverview,
     screenChangeMs: nav,
     vitals,

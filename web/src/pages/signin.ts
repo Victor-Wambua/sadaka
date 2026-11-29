@@ -5,13 +5,35 @@ import { h } from '../lib/dom.ts';
 import { signIn } from '../lib/session.ts';
 import { S } from '../strings.ts';
 
-export function signInPage(demo: Demo, onDone: () => void, message: 'locked' | 'signed_out' | null, ready: Promise<unknown>): HTMLElement {
+export function signInPage(
+  demo: Demo,
+  onDone: () => void,
+  message: 'locked' | 'signed_out' | null,
+  ready: Promise<unknown>,
+): HTMLElement {
   const form = buildForm({
     name: 'Sign in',
     submitLabel: S.signin.submit,
     fields: [
-      { name: 'username', label: S.signin.username, required: true, autocomplete: 'username', maxlength: 40, enterkeyhint: 'next' },
-      { name: 'pin', label: S.signin.pin, kind: 'password', required: true, autocomplete: 'current-password', inputmode: 'numeric', maxlength: 12, hint: S.signin.pinHint, enterkeyhint: 'go' },
+      {
+        name: 'username',
+        label: S.signin.username,
+        required: true,
+        autocomplete: 'username',
+        maxlength: 40,
+        enterkeyhint: 'next',
+      },
+      {
+        name: 'pin',
+        label: S.signin.pin,
+        kind: 'password',
+        required: true,
+        autocomplete: 'current-password',
+        inputmode: 'numeric',
+        maxlength: 12,
+        hint: S.signin.pinHint,
+        enterkeyhint: 'go',
+      },
     ],
     onSubmit: async (v) => {
       try {
@@ -53,9 +75,23 @@ export function signInPage(demo: Demo, onDone: () => void, message: 'locked' | '
   return h(
     'div',
     { class: 'signin' },
-    h('div', { class: 'stack' }, h('h1', { id: 'page-title', tabindex: '-1' }, S.signin.heading), h('p', { class: 'muted' }, S.signin.lead), message ? notice('info', null, message === 'locked' ? S.signin.locked : S.signin.signedOut) : null),
+    h(
+      'div',
+      { class: 'stack' },
+      h('h1', { id: 'page-title', tabindex: '-1' }, S.signin.heading),
+      h('p', { class: 'muted' }, S.signin.lead),
+      message
+        ? notice('info', null, message === 'locked' ? S.signin.locked : S.signin.signedOut)
+        : null,
+    ),
     form.el,
-    h('section', { class: 'stack-s', 'aria-labelledby': 'demo-acc' }, h('h2', { id: 'demo-acc' }, 'Demo accounts'), h('p', { class: 'muted' }, `${S.signin.pinIs}: `, h('strong', { class: 'mono' }, demo.pin)), accounts),
+    h(
+      'section',
+      { class: 'stack-s', 'aria-labelledby': 'demo-acc' },
+      h('h2', { id: 'demo-acc' }, 'Demo accounts'),
+      h('p', { class: 'muted' }, `${S.signin.pinIs}: `, h('strong', { class: 'mono' }, demo.pin)),
+      accounts,
+    ),
     h('p', { class: 'hint' }, S.signin.notLegal),
   );
 }

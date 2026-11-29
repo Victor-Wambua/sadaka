@@ -14,19 +14,32 @@ const hidden = (n: number | null): string => (n === null ? R.hidden : String(n))
 export async function reportsPage(query: URLSearchParams) {
   const periods = await api.get<PeriodView[]>('/api/periods');
   const today = current()?.today ?? '';
-  const period = query.get('period') ?? periods.find((p) => p.period < today.slice(0, 7))?.period ?? today.slice(0, 7);
+  const period =
+    query.get('period') ??
+    periods.find((p) => p.period < today.slice(0, 7))?.period ??
+    today.slice(0, 7);
   const r = await api.get<MonthlyReport>(`/api/reports/monthly?period=${period}`);
   const sel = h(
     'select',
-    { id: 'rep-month', onchange: (e: Event) => (location.hash = `#/reports?period=${(e.target as HTMLSelectElement).value}`) },
-    ...periods.map((p) => h('option', { value: p.period, selected: p.period === period }, formatPeriod(p.period))),
+    {
+      id: 'rep-month',
+      onchange: (e: Event) =>
+        (location.hash = `#/reports?period=${(e.target as HTMLSelectElement).value}`),
+    },
+    ...periods.map((p) =>
+      h('option', { value: p.period, selected: p.period === period }, formatPeriod(p.period)),
+    ),
   );
   return {
     title: R.title,
     node: h(
       'div',
       { class: 'stack-l' },
-      pageHead(`${R.title}, ${formatPeriod(period)}`, R.lead, button(R.print, { onclick: () => window.print() })),
+      pageHead(
+        `${R.title}, ${formatPeriod(period)}`,
+        R.lead,
+        button(R.print, { onclick: () => window.print() }),
+      ),
       h('div', { class: 'field filters no-print' }, h('label', { for: 'rep-month' }, R.month), sel),
       h('p', null, status(r.status === 'closed' ? 'ok' : 'info', R.status[r.status] ?? r.status)),
       h(
@@ -36,7 +49,14 @@ export async function reportsPage(query: URLSearchParams) {
         h('div', null, h('dt', null, R.spent), h('dd', null, formatKes(r.totalSpentKes))),
         h('div', null, h('dt', null, R.held), h('dd', null, formatKes(r.closingTotalKes))),
       ),
-      h('dl', { class: 'kv' }, h('dt', null, R.gifts), h('dd', null, hidden(r.gifts)), h('dt', null, R.givers), h('dd', null, hidden(r.givers))),
+      h(
+        'dl',
+        { class: 'kv' },
+        h('dt', null, R.gifts),
+        h('dd', null, hidden(r.gifts)),
+        h('dt', null, R.givers),
+        h('dd', null, hidden(r.givers)),
+      ),
       r.totalGivenKes === 0 ? notice('info', null, R.noGiving) : null,
       h(
         'section',
@@ -47,7 +67,12 @@ export async function reportsPage(query: URLSearchParams) {
           hideCaption: true,
           compact: true,
           columns: [
-            { label: R.colFund, rowHeader: true, cell: (f: MonthlyReport['byFund'][number]) => (f.restricted ? `${f.name} (restricted)` : f.name) },
+            {
+              label: R.colFund,
+              rowHeader: true,
+              cell: (f: MonthlyReport['byFund'][number]) =>
+                f.restricted ? `${f.name} (restricted)` : f.name,
+            },
             { label: R.colOpening, num: true, cell: (f) => formatAmount(f.openingKes) },
             { label: R.colGiven, num: true, cell: (f) => formatAmount(f.givenKes) },
             { label: R.colGivers, num: true, cell: (f) => hidden(f.givers) },
@@ -59,9 +84,93 @@ export async function reportsPage(query: URLSearchParams) {
           rows: r.byFund,
         }),
       ),
-      h('div', { class: 'split' }, h('section', { class: 'stack-s' }, sectionTitle(R.byMethod), dataTable({ caption: R.byMethod, hideCaption: true, compact: true, columns: [{ label: 'Method', rowHeader: true, cell: (m: MonthlyReport['byMethod'][number]) => m.method }, { label: 'Total (KES)', num: true, cell: (m) => formatAmount(m.amountKes) }], rows: r.byMethod, empty: h('p', { class: 'muted' }, R.noGiving) })), h('section', { class: 'stack-s' }, sectionTitle(R.bands), h('p', { class: 'muted' }, R.bandsLead), dataTable({ caption: R.bands, hideCaption: true, compact: true, columns: [{ label: 'Gift size', rowHeader: true, cell: (b: MonthlyReport['bands'][number]) => b.label }, { label: 'Gifts', num: true, cell: (b) => hidden(b.gifts) }], rows: r.bands }))),
-      h('section', { class: 'stack-s' }, sectionTitle(R.spending), dataTable({ caption: R.spending, hideCaption: true, compact: true, columns: [{ label: 'Purpose', rowHeader: true, cell: (e: MonthlyReport['expensesByCategory'][number]) => e.label }, { label: 'Spent (KES)', num: true, cell: (e) => formatAmount(e.amountKes) }], rows: r.expensesByCategory, empty: h('p', { class: 'muted' }, 'Nothing was spent this month.') })),
-      h('section', { class: 'stack-s' }, sectionTitle(R.releases), r.releases.length === 0 ? h('p', { class: 'muted' }, R.releasesNone) : dataTable({ caption: R.releases, hideCaption: true, compact: true, columns: [{ label: 'From', rowHeader: true, cell: (x: MonthlyReport['releases'][number]) => x.fromFund }, { label: 'To', cell: (x) => x.toFund }, { label: 'Amount (KES)', num: true, cell: (x) => formatAmount(x.amountKes) }, { label: 'Reason', cell: (x) => x.reason }], rows: r.releases })),
+      h(
+        'div',
+        { class: 'split' },
+        h(
+          'section',
+          { class: 'stack-s' },
+          sectionTitle(R.byMethod),
+          dataTable({
+            caption: R.byMethod,
+            hideCaption: true,
+            compact: true,
+            columns: [
+              {
+                label: 'Method',
+                rowHeader: true,
+                cell: (m: MonthlyReport['byMethod'][number]) => m.method,
+              },
+              { label: 'Total (KES)', num: true, cell: (m) => formatAmount(m.amountKes) },
+            ],
+            rows: r.byMethod,
+            empty: h('p', { class: 'muted' }, R.noGiving),
+          }),
+        ),
+        h(
+          'section',
+          { class: 'stack-s' },
+          sectionTitle(R.bands),
+          h('p', { class: 'muted' }, R.bandsLead),
+          dataTable({
+            caption: R.bands,
+            hideCaption: true,
+            compact: true,
+            columns: [
+              {
+                label: 'Gift size',
+                rowHeader: true,
+                cell: (b: MonthlyReport['bands'][number]) => b.label,
+              },
+              { label: 'Gifts', num: true, cell: (b) => hidden(b.gifts) },
+            ],
+            rows: r.bands,
+          }),
+        ),
+      ),
+      h(
+        'section',
+        { class: 'stack-s' },
+        sectionTitle(R.spending),
+        dataTable({
+          caption: R.spending,
+          hideCaption: true,
+          compact: true,
+          columns: [
+            {
+              label: 'Purpose',
+              rowHeader: true,
+              cell: (e: MonthlyReport['expensesByCategory'][number]) => e.label,
+            },
+            { label: 'Spent (KES)', num: true, cell: (e) => formatAmount(e.amountKes) },
+          ],
+          rows: r.expensesByCategory,
+          empty: h('p', { class: 'muted' }, 'Nothing was spent this month.'),
+        }),
+      ),
+      h(
+        'section',
+        { class: 'stack-s' },
+        sectionTitle(R.releases),
+        r.releases.length === 0
+          ? h('p', { class: 'muted' }, R.releasesNone)
+          : dataTable({
+              caption: R.releases,
+              hideCaption: true,
+              compact: true,
+              columns: [
+                {
+                  label: 'From',
+                  rowHeader: true,
+                  cell: (x: MonthlyReport['releases'][number]) => x.fromFund,
+                },
+                { label: 'To', cell: (x) => x.toFund },
+                { label: 'Amount (KES)', num: true, cell: (x) => formatAmount(x.amountKes) },
+                { label: 'Reason', cell: (x) => x.reason },
+              ],
+              rows: r.releases,
+            }),
+      ),
       h('p', { class: 'hint' }, r.note),
     ),
   };
