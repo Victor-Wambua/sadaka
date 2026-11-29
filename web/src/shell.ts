@@ -75,41 +75,43 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
   const who = h('div', { class: 'who' });
   const frame = h('div', { class: 'frame' }, nav, outlet);
 
-  const tryPanel = h('div', { id: 'try-panel', class: 'try-panel', hidden: true }, h('ol', null, ...S.demo.steps.map((s) => h('li', null, s))));
-  const tryToggle = h(
+  // One line on a phone. The details (what is simulated, the guided path, Reset demo, the source) sit behind a button.
+  const details = h(
+    'div',
+    { id: 'demo-details', class: 'demo-details', hidden: true },
+    h('p', null, S.demo.statement),
+    h('h2', { class: 'demo-h' }, S.demo.tryTitle),
+    h('ol', null, ...S.demo.steps.map((s) => h('li', null, s))),
+    h(
+      'div',
+      { class: 'cluster' },
+      button(S.demo.reset, {
+        small: true,
+        onclick: () => confirmDialog(S.demo.resetConfirmTitle, [h('p', null, S.demo.resetConfirmBody)], S.demo.reset, () => demo.reset(), true),
+      }),
+      h('a', { href: 'https://github.com/Victor-Wambua/sadaka' }, S.footer.source),
+    ),
+  );
+  const detailsToggle = h(
     'button',
     {
       type: 'button',
       class: 'btn btn--small',
       'aria-expanded': 'false',
-      'aria-controls': 'try-panel',
+      'aria-controls': 'demo-details',
       onclick: () => {
-        const open = tryToggle.getAttribute('aria-expanded') !== 'true';
-        tryToggle.setAttribute('aria-expanded', String(open));
-        tryPanel.hidden = !open;
+        const open = detailsToggle.getAttribute('aria-expanded') !== 'true';
+        detailsToggle.setAttribute('aria-expanded', String(open));
+        details.hidden = !open;
       },
     },
-    S.demo.tryTitle,
+    S.demo.details,
   );
   const demoBar = h(
     'aside',
     { class: 'demo-bar no-print', 'aria-label': 'About this demo' },
-    h(
-      'div',
-      { class: 'cluster' },
-      h('p', null, h('strong', null, 'Demo. '), S.demo.statement),
-      h(
-        'div',
-        { class: 'cluster' },
-        tryToggle,
-        button(S.demo.reset, {
-          small: true,
-          onclick: () => confirmDialog(S.demo.resetConfirmTitle, [h('p', null, S.demo.resetConfirmBody)], S.demo.reset, () => demo.reset(), true),
-        }),
-        h('a', { href: 'https://github.com/Victor-Wambua/sadaka' }, S.footer.source),
-      ),
-    ),
-    tryPanel,
+    h('div', { class: 'demo-line' }, h('p', null, h('strong', null, 'Demo'), ' · ', S.demo.short), detailsToggle),
+    details,
   );
 
   const top = h('header', { class: 'top' }, h('a', { class: 'wordmark', href: '#/' }, 'Sad', h('span', null, 'aka')), who);

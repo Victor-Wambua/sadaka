@@ -6,7 +6,8 @@ import { api, ApiError } from '../lib/api.ts';
 import { toast } from '../lib/announce.ts';
 import { buildForm, button, dataTable, notice, openDialog, pageHead, status } from '../lib/components.ts';
 import { h } from '../lib/dom.ts';
-import { formatAmount, formatDateTime, formatKes } from '../lib/format.ts';
+import { formatAmount, formatDate, formatDateTime, formatKes, plural } from '../lib/format.ts';
+import { nairobiDate } from '../../../shared/time.ts';
 import { refresh } from '../lib/router.ts';
 import { current } from '../lib/session.ts';
 import { S } from '../strings.ts';
@@ -68,22 +69,7 @@ export async function fundPage(id: number, query: URLSearchParams) {
       pageHead(F.ledgerTitle(l.fund.name), fund ? `${l.fund.restricted ? `Restricted: ${purposes(fund)}` : 'Unrestricted'}. Balance ${formatKes(fund.balanceKes)}.` : undefined, h('a', { class: 'btn', href: '#/funds' }, S.common.back)),
       notice('info', null, l.view === 'rows' ? F.viewRows : l.view === 'masked' ? F.viewMasked : F.viewAggregate),
       h('div', { class: 'field filters' }, h('label', { for: 'period-sel' }, F.month), sel),
-      l.rows.length === 0
-        ? h('p', { class: 'muted' }, F.noRows)
-        : dataTable({
-            caption: F.ledgerTitle(l.fund.name),
-            hideCaption: true,
-            wide: true,
-            columns: [
-              { label: F.colWhen, rowHeader: true, cell: (r: FundLedger['rows'][number]) => (gifts ? r.period : formatDateTime(r.at)) },
-              { label: F.colWhat, cell: (r) => (r.label + (gifts && r.gifts !== undefined ? ` (${F.gifts(r.gifts)})` : '')) },
-              ...(hasGiver ? [{ label: F.colGiver, cell: (r: FundLedger['rows'][number]) => (r.kind === 'gift' ? (r.giver ?? F.anon) : '') }, { label: F.colReceipt, cell: (r: FundLedger['rows'][number]) => r.receiptNo ?? r.mpesaReceipt ?? '' }] : []),
-              { label: F.colMoney, num: true, cell: (r) => (r.amountKes > 0 ? `+${formatAmount(r.amountKes)}` : `-${formatAmount(Math.abs(r.amountKes))}`) },
-              { label: F.colBal, num: true, cell: (r) => formatAmount(r.balanceKes) },
-            ],
-            rows: l.rows,
-            footer: [h('tr', null, h('th', { scope: 'row' }, F.closing), ...(hasGiver ? [h('td'), h('td')] : []), h('td'), h('td'), h('td', { class: 'num' }, formatAmount(l.closingKes)))],
-          }),
+      l.rows.length === 0 ? h('p', { class: 'muted' }, F.noRows) : ledgerBody(l, gifts, hasGiver),
       period !== 'all' ? h('p', { class: 'muted' }, `${F.opening}: ${formatKes(l.openingKes)}`) : null,
     ),
   };
@@ -168,3 +154,45 @@ function transferDialog(funds: FundBalanceView[]): void {
 }
 
 export const categoryLabel = (c: string): string => CATEGORY_LABEL[c as ExpenseCategory] ?? c;
+
+type Row = FundLedger['rows'][number];
+
+/** The ledger as a table; a long one is grouped by day and collapsed, newest day open, so a phone is not a wall of near-identical rows. */
+function ledgerBody(l: FundLedger, aggregate: boolean, hasGiver: boolean): HTMLElement {
+  const table = (rows: Row[], withFooter: boolean) =>
+    dataTable({
+      caption: F.ledgerTitle(l.fund.name),
+      hideCaption: true,
+      wide: true,
+      columns: [
+        { label: F.colWhen, rowHeader: true, cell: (r: Row) => (aggregate ? r.period : formatDateTime(r.at)) },
+        { label: F.colWhat, cell: (r) => r.label + (aggregate && r.gifts !== undefined ? ` (${F.gifts(r.gifts)})` : '') },
+        ...(hasGiver ? [{ label: F.colGiver, cell: (r: Row) => (r.kind === 'gift' ? (r.giver ?? F.anon) : '') }, { label: F.colReceipt, cell: (r: Row) => r.receiptNo ?? r.mpesaReceipt ?? '' }] : []),
+        { label: F.colMoney, num: true, cell: (r) => (r.amountKes > 0 ? `+${formatAmount(r.amountKes)}` : `-${formatAmount(Math.abs(r.amountKes))}`) },
+        { label: F.colBal, num: true, cell: (r) => formatAmount(r.balanceKes) },
+      ],
+      rows,
+      ...(withFooter ? { footer: [h('tr', null, h('th', { scope: 'row' }, F.closing), ...(hasGiver ? [h('td'), h('td')] : []), h('td'), h('td'), h('td', { class: 'num' }, formatAmount(l.closingKes)))] } : {}),
+    });
+  if (l.rows.length <= 12 || aggregate) return table(l.rows, true);
+  const days = new Map<string, Row[]>();
+  for (const r of l.rows) {
+    const d = nairobiDate(r.at);
+    days.set(d, [...(days.get(d) ?? []), r]);
+  }
+  const groups = [...days.entries()].reverse();
+  return h(
+    'div',
+    { class: 'stack-s' },
+    ...groups.map(([d, rows], i) => {
+      const net = rows.reduce((s, r) => s + r.amountKes, 0);
+      return h(
+        'details',
+        { class: 'ledger-day', ...(i === 0 ? { open: true } : {}) },
+        h('summary', null, h('span', null, formatDate(d)), h('span', { class: 'muted nowrap' }, plural(rows.length, 'entry', 'entries')), h('span', { class: 'nowrap' }, `${net >= 0 ? '+' : '-'}${formatAmount(Math.abs(net))}`)),
+        table(rows, false),
+      );
+    }),
+    h('p', { class: 'muted' }, `${F.closing}: ${formatKes(l.closingKes)}`),
+  );
+}

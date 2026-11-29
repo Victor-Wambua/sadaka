@@ -134,6 +134,8 @@ export function dataTable<T>(opts: {
   compact?: boolean;
 }): HTMLElement {
   if (opts.rows.length === 0 && opts.empty) return h('div', null, opts.empty as Child);
+  // A short table of numbers (up to three columns) stays a table at every width; a wider one stacks into cards on a phone, so no figure is squeezed.
+  const stay = !!opts.compact && opts.columns.length <= 3;
   const head = h(
     'tr',
     { role: 'row' },
@@ -168,12 +170,12 @@ export function dataTable<T>(opts: {
   const wrap = h(
     'div',
     // A table that may scroll sideways is a region a keyboard can reach and a screen reader can name.
-    opts.compact
+    stay
       ? { class: 'table-wrap', role: 'region', tabindex: '0', 'aria-label': opts.caption }
       : { class: 'table-wrap' },
     h(
       'table',
-      { class: opts.compact ? 'compact' : 'cards', role: 'table' },
+      { class: stay ? 'compact' : 'cards', role: 'table' },
       h('caption', { class: opts.hideCaption ? 'sr-only' : '' }, opts.caption),
       h('thead', { role: 'rowgroup' }, head),
       h('tbody', { role: 'rowgroup' }, ...body),
@@ -183,7 +185,7 @@ export function dataTable<T>(opts: {
   // Switch between a real table and stacked cards by the table's own width, not the screen's,
   // so a table in a narrow column or beside the sidebar still reads well.
   const table = wrap.querySelector('table') as HTMLTableElement;
-  if (opts.compact) return wrap;
+  if (stay) return wrap;
   // rem follows the reader's text size, so a larger text size switches to cards sooner.
   const apply = (width: number) => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

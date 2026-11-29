@@ -1040,3 +1040,74 @@ table.compact th[scope='row'] {
 .panel h2 {
   margin-right: var(--s3);
 }
+
+/* ---- the demo banner: one line on a phone, the rest behind Details ---------------------------------------- */
+.demo-bar {
+  padding: var(--s1) var(--gutter);
+}
+.demo-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 2.25rem;
+}
+.demo-line p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.demo-details {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3) 0 var(--s2);
+  border-top: var(--rule-w) solid var(--rule-strong);
+  margin-top: var(--s1);
+}
+.demo-details ol {
+  display: grid;
+  gap: var(--s2);
+  padding-left: 1.25rem;
+  margin: 0;
+}
+.demo-h {
+  font-size: var(--step-0);
+  font-family: var(--font-text);
+}
+
+/* ---- figures never break: no "2,80" over "0" at any width -------------------------------------------------- */
+.num,
+.nowrap,
+.glance dd,
+.total-line,
+.mono {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.glance dd {
+  font-size: var(--step-1);
+}
+@media (min-width: 30rem) {
+  .glance dd {
+    font-size: var(--step-2);
+  }
+}
+@media (min-width: 48rem) {
+  .glance dd {
+    font-size: var(--step-3);
+  }
+}
+.ledger-day > summary {
+  cursor: pointer;
+  min-height: var(--hit);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  font-weight: 600;
+}
+.ledger-day {
+  border-bottom: var(--rule-w) solid var(--rule);
+}

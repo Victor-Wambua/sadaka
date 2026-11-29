@@ -77,6 +77,8 @@ export async function givePage(): Promise<{ title: string; node: HTMLElement }> 
         bad || review ? h('div', { class: 'cluster' }, button(G.tryAgain, { kind: 'primary', onclick: () => (remember(null), location.reload()) })) : null,
       );
       announce(title);
+      // The outcome is what the giver is waiting for: bring it into view whenever it changes to a final one.
+      if (done || bad || review) panel.scrollIntoView({ block: 'center', behavior: 'auto' });
     };
     const settled = () => ['succeeded', 'failed', 'cancelled', 'timed_out', 'needs_review', 'creating'].includes(view.status);
     const tick = async (): Promise<void> => {

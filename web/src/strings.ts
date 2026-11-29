@@ -59,6 +59,8 @@ export const S = {
   demo: {
     statement:
       'Invented data, kept in this browser. Simulated: the church, the members and the Daraja side of M-Pesa. Real: the server code, the money rules and the privacy rules.',
+    short: 'invented data, simulated M-Pesa',
+    details: 'Details',
     tryTitle: 'Try this',
     steps: [
       'On the Give page, give KES 1,000 split between Tithe and Building fund, with the in-browser simulator. Watch “Confirming” turn into a receipt.',
