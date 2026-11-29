@@ -1,0 +1,120 @@
+/*
+ * Design tokens: the only place colours, type, spacing and radii are defined.
+ * Light is "cash book paper": a warm cream page, near-black ink, one accent (deep indigo, the colour of a hymn-board
+ * ribbon) and a brass hairline for the ledger rules. Dark is its own palette (warm black, parchment ink, a pale
+ * indigo accent), not an inversion. Contrast for every text and UI pairing is computed by scripts/contrast.mjs and
+ * recorded in docs/evidence/contrast.md.
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: 2.75rem;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --gutter: 1rem;
+
+  --radius: 3px;
+  --hit: 2.75rem; /* 44px */
+  --rule-w: 1px;
+  --focus-w: 3px;
+
+  --bg: #f6f1e8;
+  --surface: #fffdf8;
+  --surface-2: #ece4d4;
+  --ink: #1f1a14;
+  --ink-2: #51473b;
+  --rule: #d9cfbd;
+  --rule-strong: #7d725f;
+  --accent: #2b3f87;
+  --accent-hover: #1f2f69;
+  --on-accent: #ffffff;
+  --brass: #a07f2c;
+  --ok: #1d5c3a;
+  --ok-bg: #e0efe3;
+  --warn: #7a4a00;
+  --warn-bg: #f6e8c6;
+  --bad: #a1242b;
+  --bad-bg: #f7dfdd;
+  --info: #1f4f8a;
+  --info-bg: #e1e9f5;
+  --focus: #0b57d0;
+  --locked: #5b3a8c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #15120e;
+    --surface: #1e1a14;
+    --surface-2: #29231a;
+    --ink: #efe8da;
+    --ink-2: #c4b8a3;
+    --rule: #3a3226;
+    --rule-strong: #948873;
+    --accent: #a3b4ff;
+    --accent-hover: #c3cdff;
+    --on-accent: #0c1231;
+    --brass: #cfa94a;
+    --ok: #86d6a1;
+    --ok-bg: #16301f;
+    --warn: #ecc15f;
+    --warn-bg: #352a0c;
+    --bad: #ff9d9a;
+    --bad-bg: #3b1819;
+    --info: #9cc2f5;
+    --info-bg: #14263d;
+    --focus: #8ab4f8;
+    --locked: #c9b0f5;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #15120e;
+  --surface: #1e1a14;
+  --surface-2: #29231a;
+  --ink: #efe8da;
+  --ink-2: #c4b8a3;
+  --rule: #3a3226;
+  --rule-strong: #948873;
+  --accent: #a3b4ff;
+  --accent-hover: #c3cdff;
+  --on-accent: #0c1231;
+  --brass: #cfa94a;
+  --ok: #86d6a1;
+  --ok-bg: #16301f;
+  --warn: #ecc15f;
+  --warn-bg: #352a0c;
+  --bad: #ff9d9a;
+  --bad-bg: #3b1819;
+  --info: #9cc2f5;
+  --info-bg: #14263d;
+  --focus: #8ab4f8;
+  --locked: #c9b0f5;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --rule: var(--rule-strong);
+    --ink-2: var(--ink);
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
