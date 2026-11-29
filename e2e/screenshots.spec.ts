@@ -24,7 +24,11 @@ async function capture(page: Page, name: string, widths: number[] = ALL): Promis
 }
 
 async function give(page: Page, scenario: string): Promise<void> {
+  // A gift in progress is remembered for the tab; clear it and reload so the form is shown again.
+  await page.evaluate(() => sessionStorage.clear());
   await page.goto('/#/');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Send the M-Pesa prompt' })).toBeVisible();
   await page.getByLabel('Fund 1', { exact: true }).selectOption({ label: 'Tithe' });
   await page.getByLabel('Amount for fund 1').fill('800');
   await page.getByRole('button', { name: 'Add another fund' }).click();
@@ -38,7 +42,7 @@ async function give(page: Page, scenario: string): Promise<void> {
 }
 
 test('screenshots of every core flow, every width, light and dark', async ({ page }) => {
-  test.setTimeout(1_500_000);
+  test.setTimeout(2_400_000);
   await freshDemo(page);
 
   // ---- the giver ---------------------------------------------------------------------------------------------------
@@ -54,13 +58,11 @@ test('screenshots of every core flow, every width, light and dark', async ({ pag
   await give(page, 'does not answer in time');
   await expect(page.getByRole('heading', { name: 'Confirming with M-Pesa' })).toBeVisible();
   await capture(page, 'give-confirming', TWO);
-  await page.evaluate(() => sessionStorage.clear());
   await give(page, 'enters the wrong PIN');
   await expect(page.getByRole('heading', { name: 'Not completed' })).toBeVisible({
     timeout: 30_000,
   });
   await capture(page, 'give-failed', TWO);
-  await page.evaluate(() => sessionStorage.clear());
   await give(page, 'approves the prompt');
   await expect(page.getByRole('heading', { name: 'Thank you, your gift is recorded' })).toBeVisible(
     { timeout: 30_000 },

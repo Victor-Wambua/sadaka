@@ -56,47 +56,59 @@ export async function countsPage() {
         },
       }),
     );
+  const countTable = (rows: CountSummary[]) =>
+    dataTable({
+      caption: C.title,
+      hideCaption: true,
+      columns: [
+        {
+          label: C.colService,
+          rowHeader: true,
+          cell: (c: CountSummary) => `${c.serviceName}, ${formatDate(c.serviceDate)}`,
+        },
+        { label: C.colStatus, cell: (c) => status(KIND[c.status], C.status[c.status] ?? c.status) },
+        {
+          label: C.colYou,
+          cell: (c) =>
+            c.youSigned
+              ? C.you.signed
+              : c.youEntered
+                ? C.you.entered
+                : role === 'counter' && c.status !== 'signed' && c.status !== 'stuck'
+                  ? C.you.todo
+                  : '—',
+        },
+        {
+          label: C.colTotal,
+          num: true,
+          cell: (c) => (c.totalKes === null ? '—' : formatAmount(c.totalKes)),
+        },
+        {
+          label: '',
+          cell: (c) => h('a', { class: 'btn btn--small', href: `#/count/${c.id}` }, C.open),
+        },
+      ],
+      rows,
+    });
+  // Anything still to do, and the latest few, are shown; older signed counts are folded away.
+  const recent = counts.filter((c, i) => i < 5 || (c.status !== 'signed' && c.status !== 'stuck'));
+  const older = counts.filter((c) => !recent.includes(c));
   const table =
     counts.length === 0
       ? empty(C.none, C.noneHint)
-      : dataTable({
-          caption: C.title,
-          hideCaption: true,
-          columns: [
-            {
-              label: C.colService,
-              rowHeader: true,
-              cell: (c: CountSummary) => `${c.serviceName}, ${formatDate(c.serviceDate)}`,
-            },
-            {
-              label: C.colStatus,
-              cell: (c) => status(KIND[c.status], C.status[c.status] ?? c.status),
-            },
-            {
-              label: C.colYou,
-              cell: (c) =>
-                c.youSigned
-                  ? C.you.signed
-                  : c.youEntered
-                    ? C.you.entered
-                    : role === 'counter' && c.status !== 'signed' && c.status !== 'stuck'
-                      ? C.you.todo
-                      : S.overview.restricted.length
-                        ? '—'
-                        : '—',
-            },
-            {
-              label: C.colTotal,
-              num: true,
-              cell: (c) => (c.totalKes === null ? '—' : formatAmount(c.totalKes)),
-            },
-            {
-              label: '',
-              cell: (c) => h('a', { class: 'btn btn--small', href: `#/count/${c.id}` }, C.open),
-            },
-          ],
-          rows: counts,
-        });
+      : h(
+          'div',
+          { class: 'stack' },
+          countTable(recent),
+          older.length
+            ? h(
+                'details',
+                { class: 'fold' },
+                h('summary', null, C.earlier(older.length)),
+                countTable(older),
+              )
+            : null,
+        );
   return {
     title: C.title,
     node: h(
@@ -227,7 +239,6 @@ export async function countPage(id: number) {
       'form',
       { class: 'form', novalidate: true, 'aria-label': C.yourCount },
       summary,
-      d.round > 1 ? notice('warn', null, C.tryRecount) : null,
       h(
         'fieldset',
         null,
@@ -264,12 +275,7 @@ export async function countPage(id: number) {
         ),
       ),
       totalEl,
-      h(
-        'div',
-        { class: 'field' },
-        h('label', { for: note.id }, C.note, h('span', { class: 'muted' }, ' (optional)')),
-        note,
-      ),
+      h('div', { class: 'field' }, h('label', { for: note.id }, C.note), note),
       submit,
     );
     refreshTotal();
@@ -450,10 +456,10 @@ export async function countPage(id: number) {
                     },
                   ]
                 : []),
-              { label: `${C.colA} (KES)`, num: true, cell: (r) => formatAmount(r.a) },
-              { label: `${C.colB} (KES)`, num: true, cell: (r) => formatAmount(r.b) },
+              { label: C.colA, num: true, cell: (r) => formatAmount(r.a) },
+              { label: C.colB, num: true, cell: (r) => formatAmount(r.b) },
               {
-                label: `${C.colDiff} (KES)`,
+                label: C.colDiff,
                 num: true,
                 cell: (r) =>
                   r.delta > 0 ? `+${formatAmount(r.delta)}` : `-${formatAmount(Math.abs(r.delta))}`,

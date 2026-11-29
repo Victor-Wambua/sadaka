@@ -1111,3 +1111,20 @@ table.compact th[scope='row'] {
 .ledger-day {
   border-bottom: var(--rule-w) solid var(--rule);
 }
+
+/* A disclosure arrow on folded groups, drawn in CSS so it follows the text colour and the forced-colours palette. */
+.ledger-day > summary::before,
+.fold > summary::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 0.5rem solid currentColor;
+  border-block: 0.35rem solid transparent;
+  margin-right: var(--s2);
+  transition: transform 0.12s;
+}
+.ledger-day[open] > summary::before,
+.fold[open] > summary::before {
+  transform: rotate(90deg);
+}

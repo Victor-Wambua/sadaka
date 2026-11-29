@@ -10,6 +10,9 @@ import { S } from '../strings.ts';
 
 const R = S.reports;
 const hidden = (n: number | null): string => (n === null ? R.hidden : String(n));
+const dash = (n: number): string => (n === 0 ? '—' : formatAmount(n));
+const moved = (n: number): string =>
+  n === 0 ? '—' : n > 0 ? `+${formatAmount(n)}` : `-${formatAmount(-n)}`;
 
 export async function reportsPage(query: URLSearchParams) {
   const periods = await api.get<PeriodView[]>('/api/periods');
@@ -73,12 +76,15 @@ export async function reportsPage(query: URLSearchParams) {
               cell: (f: MonthlyReport['byFund'][number]) =>
                 f.restricted ? `${f.name} (restricted)` : f.name,
             },
-            { label: R.colOpening, num: true, cell: (f) => formatAmount(f.openingKes) },
-            { label: R.colGiven, num: true, cell: (f) => formatAmount(f.givenKes) },
+            { label: R.colOpening, num: true, cell: (f) => dash(f.openingKes) },
+            { label: R.colGiven, num: true, cell: (f) => dash(f.givenKes) },
             { label: R.colGivers, num: true, cell: (f) => hidden(f.givers) },
-            { label: R.colSpent, num: true, cell: (f) => formatAmount(f.spentKes) },
-            { label: R.colIn, num: true, cell: (f) => formatAmount(f.transferredInKes) },
-            { label: R.colOut, num: true, cell: (f) => formatAmount(f.transferredOutKes) },
+            { label: R.colSpent, num: true, cell: (f) => dash(f.spentKes) },
+            {
+              label: R.colMoved,
+              num: true,
+              cell: (f) => moved(f.transferredInKes - f.transferredOutKes),
+            },
             { label: R.colClosing, num: true, cell: (f) => formatAmount(f.closingKes) },
           ],
           rows: r.byFund,

@@ -22,40 +22,77 @@ import { statementSheet } from './documents.ts';
 
 const M = S.members;
 
+const PAGE = 12;
+
 export async function membersPage() {
   const members = await api.get<MemberListItem[]>('/api/members');
+  let shown = PAGE;
+  let query = '';
+  const list = h('div', { class: 'stack-s' });
+  const search = h('input', {
+    id: 'member-find',
+    type: 'search',
+    autocomplete: 'off',
+    spellcheck: 'false',
+    enterkeyhint: 'search',
+  }) as HTMLInputElement;
+  const draw = (): void => {
+    const q = query.trim().toLowerCase();
+    const hits = members.filter(
+      (m) =>
+        !q ||
+        m.firstName.toLowerCase().includes(q) ||
+        m.memberNo.toLowerCase().replace(/-/g, '').includes(q.replace(/-/g, '')),
+    );
+    const rows = hits.slice(0, shown);
+    replace(
+      list,
+      h('p', { class: 'muted', role: 'status' }, M.showing(rows.length, hits.length)),
+      rows.length === 0
+        ? h('p', { class: 'muted' }, M.noMatch)
+        : dataTable({
+            caption: M.title,
+            hideCaption: true,
+            columns: [
+              {
+                label: M.colNo,
+                rowHeader: true,
+                cell: (m: MemberListItem) => h('span', { class: 'mono' }, m.memberNo),
+              },
+              { label: M.colName, cell: (m) => m.firstName },
+              { label: M.colPhone, cell: (m) => m.phoneMasked ?? M.noPhone },
+              {
+                label: M.colStatus,
+                cell: (m) => (m.anonymised ? status('info', M.retired) : status('ok', M.active)),
+              },
+              { label: M.colJoined, cell: (m) => formatDate(m.joinedOn) },
+              {
+                label: '',
+                cell: (m) =>
+                  m.anonymised
+                    ? ''
+                    : h('a', { class: 'btn btn--small', href: `#/member/${m.id}` }, M.open),
+              },
+            ],
+            rows,
+          }),
+      hits.length > rows.length
+        ? button(M.more(Math.min(PAGE, hits.length - rows.length)), {
+            onclick: () => ((shown += PAGE), draw()),
+          })
+        : null,
+    );
+  };
+  search.addEventListener('input', () => ((query = search.value), (shown = PAGE), draw()));
+  draw();
   return {
     title: M.title,
     node: h(
       'div',
       { class: 'stack-l' },
       pageHead(M.title, M.lead, button(M.add, { kind: 'primary', onclick: () => addDialog() })),
-      dataTable({
-        caption: M.title,
-        hideCaption: true,
-        columns: [
-          {
-            label: M.colNo,
-            rowHeader: true,
-            cell: (m: MemberListItem) => h('span', { class: 'mono' }, m.memberNo),
-          },
-          { label: M.colName, cell: (m) => m.firstName },
-          { label: M.colPhone, cell: (m) => m.phoneMasked ?? M.noPhone },
-          {
-            label: M.colStatus,
-            cell: (m) => (m.anonymised ? status('info', M.retired) : status('ok', M.active)),
-          },
-          { label: M.colJoined, cell: (m) => formatDate(m.joinedOn) },
-          {
-            label: '',
-            cell: (m) =>
-              m.anonymised
-                ? ''
-                : h('a', { class: 'btn btn--small', href: `#/member/${m.id}` }, M.open),
-          },
-        ],
-        rows: members,
-      }),
+      h('div', { class: 'field filters' }, h('label', { for: 'member-find' }, M.find), search),
+      list,
     ),
   };
 }

@@ -10,7 +10,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list']],
-  timeout: 300_000,
+  timeout: 2_400_000,
   use: {
     baseURL: 'http://localhost:4414',
     ...devices['Desktop Chrome'],
